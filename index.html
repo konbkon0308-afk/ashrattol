@@ -202,6 +202,32 @@
       }
       .pick-btn.picked{ border-color:var(--accent); background:var(--accent); color:#fff8ea; }
       .pick-label{ font-size:13px; font-weight:700; color:var(--ink-dim); margin-top:12px; }
+
+      /* ---------- アシュラッテル celebration ---------- */
+      .ash-celebration{
+        position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+        pointer-events:none; z-index:60; padding:18px;
+      }
+      .ash-celebration .ash-inner{
+        background:var(--accent); color:#fff8ea; text-align:center;
+        padding:22px 30px; border-radius:14px; box-shadow:0 10px 36px rgba(0,0,0,.4);
+        border:2px solid #fff8ea;
+      }
+      .ash-celebration .ash-title{
+        font-family:"Cinzel",serif; font-weight:900; font-size:clamp(28px,8vw,44px); letter-spacing:.06em; line-height:1.1;
+      }
+      .ash-celebration .ash-sub{ font-weight:800; font-size:16px; margin-top:6px; }
+      .ash-celebration.show .ash-inner{ animation:ash-pop 2.2s ease forwards; }
+      @keyframes ash-pop{
+        0%{ transform:scale(.55); opacity:0; }
+        14%{ transform:scale(1.07); opacity:1; }
+        26%{ transform:scale(1); opacity:1; }
+        82%{ transform:scale(1); opacity:1; }
+        100%{ transform:scale(1.02); opacity:0; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .ash-celebration.show .ash-inner{ animation:none; }
+      }
     </style>
   </head>
   <body>
@@ -213,7 +239,7 @@
           <div class="rune-row">ᚨ ᛋ ᚺ ᚱ ᚨ ᛏ ᛏ ᛖ ᛚ</div>
           <h1 class="game-title">ASHRATTöL</h1>
           <p class="subtitle">アシュラッテル ― ルーンを繋いでコンボを組む、頭脳派カードバトル</p>
-          <div><span class="version-banner">バージョン 1</span></div>
+          <div><span class="version-banner">バージョン 2</span></div>
         </div>
         <div class="menu-btns">
           <button class="big-btn primary" id="btn-bot">🤖　BOTと対戦（すぐ遊べる）</button>
@@ -222,7 +248,7 @@
         </div>
         <p class="menu-note">
           場のルーンに「同じ属性／同じ数字／数字が±1」のカードを繋いでいく2人対戦ゲーム。
-          繋ぎ方で役（ストレート／トリプル／ロングチェーン）が付き、得点が跳ね上がる。
+          繋ぎ方で役（ラッテル／トゥロン／シュラッテル／アシュラッテル／トゥロンタラ／バブル）が付き、得点が跳ね上がる。
           特殊ルーンの使いどころと、どのカードを温存するかの読みが勝負を決める。3ラウンドの合計点で勝敗。
         </p>
       </section>
@@ -320,6 +346,14 @@
       </section>
     </div>
 
+    <!-- アシュラッテル celebration -->
+    <div class="ash-celebration hidden" id="ash-celebration" aria-hidden="true">
+      <div class="ash-inner">
+        <div class="ash-title">アシュラッテル！</div>
+        <div class="ash-sub" id="ash-celebration-sub">同じ属性で数字5枚連続 ×4</div>
+      </div>
+    </div>
+
     <!-- picker modal -->
     <div class="modal-veil hidden" id="picker-veil">
       <div class="modal">
@@ -352,8 +386,8 @@
 <script>
 "use strict";
 /* ================= data ================= */
-var VERSION = 1;
-var VER_STR = "ashrattol-v1";
+var VERSION = 2;
+var VER_STR = "ashrattol-v2";
 var ATTRS = {
   tari: { name:"タリ", icon:"🌿", rune:"ᚹ", color:"#3f9e63" },
   nobe: { name:"ノベ", icon:"💧", rune:"ᛚ", color:"#3a7bd5" },
@@ -367,7 +401,7 @@ var SPECIALS = {
   suton:   { name:"スートン",         pts:4,  copies:2, mark:"ᛊ", desc:"数字が合えば、属性は自由に繋げられる。" },
   keton:   { name:"ケートン",         pts:3,  copies:2, mark:"ᚲ", desc:"チェーンを断ち切り、新しい起点として置ける。" },
   tani:    { name:"タニー",           pts:2,  copies:2, mark:"ᛏ", desc:"出すと山札から2枚引く補助ルーン。場には置かない。" },
-  heaton:  { name:"シュラッテ・ヒートン", pts:10, copies:1, mark:"ᚺ", desc:"手札がこれ1枚だけの時に出せるフィニッシュ専用。出札の得点2倍で上がる。" }
+  heaton:  { name:"シュラッテ・ヒートン", pts:10, copies:1, mark:"ᚺ", desc:"手札がこれ1枚だけの時に出せるフィニッシュ専用。出札の得点2倍で上がる（役名：グランダシュラッテル）。" }
 };
 var ROUNDS_TOTAL = 3;
 var WIN_BONUS = 15;
@@ -442,6 +476,7 @@ function newGameState(mode, baseSeed){
     roundPts: [0,0],
     pile: [], hands: [[],[]], stack: [],   // stack entries: {card, attr, num, free, seat}
     turn: 0, passes: 0, roundOver: false, matchOver: false,
+    grandFinisher: null,   // seat that finished with グランダシュラッテル this round, or null
     log: []
   };
 }
@@ -462,6 +497,7 @@ function startRound(){
   G.stack = [ resolveEntry(starter, 0, null) ];
   G.roundPts = [0,0];
   G.passes = 0;
+  G.grandFinisher = null;
   G.roundOver = false;
   G.turn = (G.round % 2 === 1) ? 0 : 1;   // odd rounds: seat 0 first
   selectedId = null;
@@ -523,23 +559,53 @@ function entryLabel(e){
   return ATTRS[e.attr].icon + ATTRS[e.attr].name + e.num;
 }
 
-/* ================= roles (役) ================= */
+/* ================= roles (役) =================
+   役が重なった場合は一番大きい倍率だけを適用する。
+   同倍率の時は優先度が高い役名を表示する。
+   - アシュラッテル ×4 : 同じ属性で数字が5枚連続（最上位の通常役）
+   - トゥロン       ×3 : 同じ数字3枚
+   - シュラッテル   ×2 : 同じ属性が4枚以上連続
+   - ラッテル       ×2 : 同じ属性で数字が3枚連続
+   - トゥロンタラ   ×2 : 属性はバラバラで数字が3枚連続
+   - バブル         ×2 : 同じ属性・同じ数字のペアが2枚並ぶ */
 function roleFor(stack){
-  var n = stack.length, best = { mult:1, name:"" };
+  var n = stack.length;
   function tail(k){ return stack.slice(n - k); }
+  function allReal(t){ return t.every(function(e){ return !e.free; }); }
+  function isSeq(t){
+    var step = t[1].num - t[0].num;
+    if (step !== 1 && step !== -1) return false;
+    for (var i = 2; i < t.length; i++){
+      if (t[i].num - t[i-1].num !== step) return false;
+    }
+    return true;
+  }
+  function allSameAttr(t){
+    for (var i = 1; i < t.length; i++) if (t[i].attr !== t[0].attr) return false;
+    return true;
+  }
+  var candidates = [];
+  function add(mult, priority, name){ candidates.push({ mult:mult, priority:priority, name:name }); }
+
+  // バブル：同じ属性・同じ数字が2枚並ぶ
+  if (n >= 2){
+    var t2 = tail(2);
+    if (allReal(t2) && t2[0].attr === t2[1].attr && t2[0].num === t2[1].num){
+      add(2, 40, "バブル");
+    }
+  }
   if (n >= 3){
     var t3 = tail(3);
-    if (t3.every(function(e){ return !e.free; })){
+    if (allReal(t3)){
       if (t3[0].num === t3[1].num && t3[1].num === t3[2].num){
-        best = { mult:3, name:"トリプル（同じ数字×3）" };
-      } else if (t3[0].attr === t3[1].attr && t3[1].attr === t3[2].attr){
-        var d1 = t3[1].num - t3[0].num, d2 = t3[2].num - t3[1].num;
-        if ((d1 === 1 && d2 === 1) || (d1 === -1 && d2 === -1)){
-          best = { mult:2, name:"ストレート（同属性で数字が連続）" };
-        }
+        add(3, 90, "トゥロン");
+      } else if (isSeq(t3)){
+        if (allSameAttr(t3)) add(2, 60, "ラッテル");
+        else add(2, 50, "トゥロンタラ");
       }
     }
   }
+  // シュラッテル：同じ属性が4枚以上連続（属性の連続。数字は問わない）
   if (n >= 4){
     var run = 0, attr = null;
     for (var i = n - 1; i >= 0; i--){
@@ -549,9 +615,39 @@ function roleFor(stack){
       else if (e.attr === attr) run++;
       else break;
     }
-    if (run >= 4 && best.mult < 2) best = { mult:2, name:"ロングチェーン（同属性" + run + "枚連続）" };
+    if (run >= 4) add(2, 70, "シュラッテル");
   }
-  return best;
+  // アシュラッテル：同じ属性で数字が5枚連続
+  if (n >= 5){
+    var t5 = tail(5);
+    if (allReal(t5) && allSameAttr(t5) && isSeq(t5)){
+      add(4, 100, "アシュラッテル");
+    }
+  }
+  if (candidates.length === 0) return { mult:1, name:"" };
+  candidates.sort(function(a, b){
+    if (b.mult !== a.mult) return b.mult - a.mult;
+    return b.priority - a.priority;
+  });
+  return { mult: candidates[0].mult, name: candidates[0].name };
+}
+var ashTimer = null;
+function celebrateAshrattol(who){
+  var el = $("ash-celebration");
+  if (!el) return;
+  var sub = $("ash-celebration-sub");
+  if (sub) sub.textContent = who + " が決めた！ 同じ属性で数字5枚連続 ×4";
+  el.classList.remove("hidden");
+  el.classList.remove("show");
+  // restart the animation
+  void el.offsetWidth;
+  el.classList.add("show");
+  if (ashTimer) clearTimeout(ashTimer);
+  ashTimer = setTimeout(function(){
+    el.classList.add("hidden");
+    el.classList.remove("show");
+    ashTimer = null;
+  }, 2250);
 }
 
 /* ================= actions ================= */
@@ -583,7 +679,7 @@ function doPlay(seat, cardId, choice){
   var role = roleFor(G.stack);
   var pts = base * role.mult;
   var finisher = (card.kind === "special" && card.sp === "heaton");
-  if (finisher) pts *= 2;
+  if (finisher){ pts *= 2; G.grandFinisher = seat; }
   G.roundPts[seat] += pts;
 
   var line = who + "：" + cardLabel(card) + " を出した。";
@@ -591,12 +687,18 @@ function doPlay(seat, cardId, choice){
     line += "（" + ATTRS[entry.attr].name + entry.num + " として）";
   if (card.kind === "special" && card.sp === "keton")
     line += "チェーンを断ち切った！ 次はどのカードでも出せる。";
+  if (finisher)
+    line += "グランダシュラッテルでフィニッシュ！";
   var calc = "基本 " + base + "点";
-  if (role.mult > 1) calc += " → " + role.name + " ×" + role.mult;
-  if (finisher) calc += " → フィニッシュ ×2";
+  if (role.mult > 1) calc += " → " + role.name + "×" + role.mult;
+  if (finisher) calc += " → グランダシュラッテル×2";
   calc += " ＝ " + pts + "点";
   glog(line, false);
   glog("🧮 得点内訳：" + calc, true);
+  if (role.name === "アシュラッテル"){
+    glog("✨ " + who + " が「アシュラッテル」を決めた！ 同じ属性で数字5枚連続 ×4！", true);
+    celebrateAshrattol(who);
+  }
 
   if (hand.length === 0){ endRound(seat); return true; }
   afterAction(seat);
@@ -637,6 +739,8 @@ function endRound(winnerSeat){
     var loser = 1 - winnerSeat;
     pen[loser] = handSum(loser);
     lines.push(seatName(winnerSeat) + " が手札を出し切って上がり！ ボーナス +" + WIN_BONUS + "点。");
+    if (G.grandFinisher === winnerSeat)
+      lines.push("✨ " + seatName(winnerSeat) + " は「グランダシュラッテル」で上がった！（シュラッテ・ヒートンのフィニッシュ、出札の得点2倍）");
     lines.push(seatName(loser) + " は残り手札の合計 " + pen[loser] + "点ぶんマイナス。");
   } else {
     pen[0] = handSum(0); pen[1] = handSum(1);
@@ -690,6 +794,9 @@ function rematch(){
 function quitToMenu(){
   if (botTimer){ clearTimeout(botTimer); botTimer = null; }
   if (roundOverTimer){ clearTimeout(roundOverTimer); roundOverTimer = null; }
+  if (ashTimer){ clearTimeout(ashTimer); ashTimer = null; }
+  var ashEl = $("ash-celebration");
+  if (ashEl){ ashEl.classList.add("hidden"); ashEl.classList.remove("show"); }
   if (G && G.mode === "online") netSend({ t:"bye" });
   G = null;
   showScreen("scr-menu");
@@ -795,7 +902,7 @@ function currentChainInfo(){
     else if (e.attr === attr) run++;
     else break;
   }
-  if (run >= 2 && attr) return "現在 " + ATTRS[attr].name + " が" + run + "枚連続中（4枚でロングチェーン×2）。";
+  if (run >= 2 && attr) return "現在 " + ATTRS[attr].name + " が" + run + "枚連続中（4枚でシュラッテル×2）。";
   return "";
 }
 function renderHand(){
@@ -1241,21 +1348,25 @@ var RULES_HTML = [
 "<tr><td>スートン</td><td>4点</td><td><strong>属性の制限を無視。</strong>いつでも出せます。数字はトップと同じになり、属性は好きなものを宣言できます。</td></tr>",
 "<tr><td>ケートン</td><td>3点</td><td><strong>チェーン断ち切り。</strong>いつでも出せます。場の流れをリセットし、新しい起点になります。ケートンの次に出す人は、どのカードでも自由に出せます。相手のコンボの流れを壊すのにも使えます。</td></tr>",
 "<tr><td>タニー</td><td>2点</td><td><strong>補助。</strong>いつでも出せます。出すと山札から2枚引いて手札に加えます。タニー自体は場には置かれず、場のトップは変わりません。出したらターンは相手に移ります。</td></tr>",
-"<tr><td>シュラッテ・ヒートン</td><td>10点</td><td><strong>フィニッシュ専用の最強ルーン。</strong>自分の手札がこの1枚だけの時にだけ、いつでも出せます。その出札の得点が<strong>2倍</strong>になり、そのまま上がりになります。</td></tr>",
+"<tr><td>シュラッテ・ヒートン</td><td>10点</td><td><strong>フィニッシュ専用の最強ルーン。</strong>自分の手札がこの1枚だけの時にだけ、いつでも出せます。その出札の得点が<strong>2倍</strong>になり、そのまま上がりになります。この上がりは役名<strong>「グランダシュラッテル」</strong>としてログと結果に表示されます。</td></tr>",
 "</table>",
 "<h2>得点と役（コンボ）</h2>",
 "<p>カードを出すと、<strong>そのカードの数字（特殊ルーンは点数）がそのまま基本点</strong>になります。さらに、場に並んだ直近の並びで役が成立すると、その出札の得点に倍率がかかります。</p>",
 "<table>",
 "<tr><th>役</th><th>条件</th><th>倍率</th></tr>",
-"<tr><td>ストレート</td><td>同じ属性で数字が3枚連続する（例：タリ3→タリ4→タリ5。逆向きも可）</td><td>×2</td></tr>",
-"<tr><td>トリプル</td><td>同じ数字が3枚並ぶ（属性は問わない）</td><td>×3</td></tr>",
-"<tr><td>ロングチェーン</td><td>同じ属性が4枚以上連続する</td><td>×2</td></tr>",
+"<tr><td>ラッテル</td><td>同じ属性で数字が3枚連続する（例：タリ3→タリ4→タリ5。逆向きも可）</td><td>×2</td></tr>",
+"<tr><td>トゥロン</td><td>同じ数字が3枚並ぶ（属性は問わない）</td><td>×3</td></tr>",
+"<tr><td>シュラッテル</td><td>同じ属性が4枚以上連続する（数字は問わない）</td><td>×2</td></tr>",
+"<tr><td>アシュラッテル</td><td>同じ属性で数字が5枚連続する（例：タリ1→タリ2→タリ3→タリ4→タリ5。逆向きも可）。ゲーム名を冠する最上位の通常役で、成立すると画面に大きく表示されます</td><td>×4</td></tr>",
+"<tr><td>トゥロンタラ</td><td>属性はバラバラ（全部同じ属性ではない）で、数字が3枚連続する（例：タリ3→ノベ4→ルア5。逆向きも可）</td><td>×2</td></tr>",
+"<tr><td>バブル</td><td>同じ属性・同じ数字のカード（2枚あるコピー同士）が2枚並ぶ（例：タリ4→タリ4）</td><td>×2</td></tr>",
+"<tr><td>グランダシュラッテル</td><td>シュラッテ・ヒートンを手札最後の1枚で出して上がるフィニッシュ</td><td>出札×2</td></tr>",
 "</table>",
 "<ul>",
-"<li>役が重なった場合は、<strong>一番大きい倍率だけ</strong>が適用されます（例：ストレートとロングチェーンが同時成立しても×2のまま。トリプル成立なら×3）。</li>",
+"<li>役が重なった場合は、<strong>一番大きい倍率だけ</strong>が適用されます（例：ラッテルとシュラッテルが同時成立しても×2のまま。トゥロン成立なら×3、アシュラッテル成立なら×4）。</li>",
 "<li>倍率がかかるのは、その役を完成させた出札の得点だけです。</li>",
-"<li>得点の内訳（基本点 → 役 → 倍率 → 合計）は、そのつど画面のログに「🧮 得点内訳」として表示されます。</li>",
-"<li>例：ルア5を出してストレート成立 → 基本5点 ×2 ＝ 10点。同じ数字を3枚目で出してトリプル成立 → 基本点 ×3。</li>",
+"<li>得点の内訳（基本点 → 役 → 倍率 → 合計）は、そのつど画面のログに「🧮 得点内訳」として役名付きで表示されます。</li>",
+"<li>例：ルア6を出してラッテル成立 → 基本6点 → ラッテル×2 ＝ 12点。同じ数字を3枚目で出してトゥロン成立 → 基本点 → トゥロン×3。</li>",
 "</ul>",
 "<h2>出せるカードが無い時</h2>",
 "<ul>",
@@ -1268,12 +1379,12 @@ var RULES_HTML = [
 "<li>どちらかが手札を全て出し切ると、その人の<strong>上がり</strong>でラウンド終了。上がった人に<strong>ボーナス+15点</strong>。</li>",
 "<li>または、山札が尽きた状態で<strong>両者が連続して引いた（パスした）</strong>場合もラウンド終了です。この場合は上がりボーナスはありません。</li>",
 "<li>ラウンド終了時、<strong>負けた側は手札に残ったカードの数字（特殊ルーンは点数）の合計分だけマイナス</strong>されます。山札切れで終わった場合は、両者とも自分の残り手札の合計分がマイナスです。</li>",
-"<li>シュラッテ・ヒートンで上がると、その出札の得点が2倍になります（上がりボーナス+15点も通常通り入ります）。</li>",
+"<li>シュラッテ・ヒートンで上がると、その出札の得点が2倍になります（上がりボーナス+15点も通常通り入ります）。この上がりは<strong>「グランダシュラッテル」</strong>としてログと結果表示に出ます。</li>",
 "</ul>",
 "<h2>勝敗</h2>",
 "<p>全3ラウンドを行い、<strong>3ラウンドの合計点が高い方の勝利</strong>です。同点の場合は引き分けです。</p>",
 "<h2>BOTについて</h2>",
-"<p>BOTは、出せるカードの中で最も得点が高いものを選び、役が付くカードを優先します。特殊ルーンは温存気味に使い、通常カードで出せる間はめったに切りません。</p>",
+"<p>BOTは、出せるカードの中で最も得点が高いものを選び、役が付くカードを優先します。ラッテルやシュラッテルだけでなく、トゥロンタラ（属性バラバラの数字3連続）やバブル（同属性・同数字のペア）で倍率が付くカードも、得点計算に入れて狙います。特殊ルーンは温存気味に使い、通常カードで出せる間はめったに切りません。</p>",
 "<h2>オンライン対戦について</h2>",
 "<ul>",
 "<li>ホストが「部屋を作る」と4文字の部屋コードが表示されます。ゲストはそのコードを入力して接続します。</li>",
