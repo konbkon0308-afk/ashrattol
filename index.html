@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet" />
+    <title>ASHRATTöL</title>
+    <style>
+      :root{
+        --bg:#e9e4d8; --panel:#f7f3ea; --panel2:#efe9db; --ink:#23201a; --ink-dim:#6b6455;
+        --line:#cfc6b2; --accent:#b07d1e; --accent-ink:#7a5410; --good:#2e7d4f; --bad:#b3372a;
+        --shadow:0 2px 8px rgba(60,50,20,.18);
+        --tari:#3f9e63; --nobe:#3a7bd5; --rua:#e4572e; --sea:#c79a12;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#14161d; --panel:#1e212b; --panel2:#262a36; --ink:#ece7da; --ink-dim:#a49d8c;
+          --line:#3a3f4f; --accent:#d9a83f; --accent-ink:#eec25e; --good:#4cb877; --bad:#e0685a;
+          --shadow:0 2px 10px rgba(0,0,0,.5);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        background:var(--bg); color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+        -webkit-tap-highlight-color:transparent;
+      }
+      button{ font-family:inherit; cursor:pointer; }
+      button, [role="button"], input{ min-height:2.75rem; }
+      .hidden{ display:none !important; }
+      #app{ max-width:640px; margin:0 auto; padding:12px 14px calc(20px + env(safe-area-inset-bottom)); }
+
+      /* ---------- menu ---------- */
+      .title-wrap{ text-align:center; padding:26px 0 8px; }
+      .rune-row{ letter-spacing:.55em; color:var(--accent); font-size:15px; text-indent:.55em; }
+      .game-title{
+        font-family:"Cinzel",serif; font-weight:900; font-size:clamp(38px,11vw,58px);
+        margin:6px 0 2px; letter-spacing:.04em; color:var(--ink);
+      }
+      .subtitle{ margin:0; color:var(--ink-dim); font-size:14px; }
+      .version-banner{
+        display:inline-block; margin-top:16px; padding:8px 26px;
+        background:var(--accent); color:#fff8ea; font-weight:800; font-size:22px;
+        border-radius:6px; letter-spacing:.12em; box-shadow:var(--shadow);
+      }
+      .menu-btns{ display:flex; flex-direction:column; gap:12px; margin:26px 4px 0; }
+      .big-btn{
+        padding:15px 18px; font-size:18px; font-weight:700; text-align:left;
+        background:var(--panel); color:var(--ink); border:1.5px solid var(--line);
+        border-radius:10px; box-shadow:var(--shadow);
+      }
+      .big-btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff8ea; }
+      .big-btn:active{ transform:translateY(1px); }
+      .menu-note{ color:var(--ink-dim); font-size:13.5px; line-height:1.7; margin:20px 6px 0; }
+
+      /* ---------- generic panels ---------- */
+      .panel{ background:var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:16px; margin-top:14px; box-shadow:var(--shadow); }
+      .panel h2{ margin:0 0 10px; font-size:18px; }
+      .btn{
+        padding:10px 16px; font-size:16px; font-weight:700; border-radius:8px;
+        background:var(--panel2); color:var(--ink); border:1.5px solid var(--line);
+      }
+      .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff8ea; }
+      .btn:disabled{ opacity:.45; cursor:default; }
+      .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+      .room-code{
+        font-family:"Cinzel",serif; font-size:44px; font-weight:900; letter-spacing:.3em; text-indent:.3em;
+        text-align:center; padding:10px 0; color:var(--accent-ink);
+      }
+      .code-input{
+        width:100%; font-size:24px; letter-spacing:.3em; text-transform:uppercase; text-align:center;
+        padding:10px; border-radius:8px; border:1.5px solid var(--line);
+        background:var(--panel); color:var(--ink); font-weight:700;
+      }
+      .status-line{ font-size:14.5px; line-height:1.7; margin-top:10px; }
+      .warn{ color:var(--bad); font-weight:700; }
+      .netlog{
+        list-style:none; margin:10px 0 0; padding:8px 10px; font-size:11.5px; line-height:1.6;
+        color:var(--ink-dim); background:var(--panel2); border-radius:8px; max-height:110px; overflow-y:auto;
+        font-family:ui-monospace,Menlo,monospace;
+      }
+      .back-link{ display:inline-block; padding:10px 6px; color:var(--accent-ink); font-weight:700; font-size:15px; background:none; border:none; }
+
+      /* ---------- rules ---------- */
+      .rules-body{ line-height:1.85; font-size:15px; }
+      .rules-body h2{ font-size:19px; margin:26px 0 6px; padding-bottom:4px; border-bottom:2px solid var(--accent); }
+      .rules-body h2:first-child{ margin-top:6px; }
+      .rules-body p{ margin:6px 0; }
+      .rules-body ul{ margin:6px 0 6px 0; padding-left:1.3em; }
+      .rules-body li{ margin:3px 0; }
+      .rules-body table{ border-collapse:collapse; width:100%; margin:8px 0; font-size:14px; }
+      .rules-body th,.rules-body td{ border:1px solid var(--line); padding:6px 8px; text-align:left; }
+      .rules-body th{ background:var(--panel2); }
+      .attr-chip{ display:inline-block; padding:0 8px; border-radius:20px; color:#fff; font-weight:700; font-size:13px; }
+
+      /* ---------- game ---------- */
+      .scorebar{
+        display:flex; gap:8px; align-items:stretch; margin-top:4px;
+      }
+      .score-cell{
+        flex:1; background:var(--panel); border:1.5px solid var(--line); border-radius:10px;
+        padding:8px 10px; box-shadow:var(--shadow);
+      }
+      .score-cell .who{ font-size:12.5px; color:var(--ink-dim); font-weight:700; }
+      .score-cell .pts{ font-size:22px; font-weight:900; line-height:1.15; }
+      .score-cell .sub{ font-size:12px; color:var(--ink-dim); }
+      .score-cell.turn-now{ border-color:var(--accent); outline:2px solid var(--accent); }
+      .round-cell{
+        width:86px; text-align:center; background:var(--panel2); border:1.5px solid var(--line);
+        border-radius:10px; padding:8px 4px; font-weight:800; font-size:14px; line-height:1.5;
+      }
+      .round-cell .deck-n{ font-size:12px; color:var(--ink-dim); font-weight:600; }
+      .opp-area{ margin-top:12px; }
+      .area-label{ font-size:12.5px; font-weight:700; color:var(--ink-dim); margin-bottom:5px; }
+      .backs{ display:flex; gap:3px; flex-wrap:wrap; }
+      .back{
+        width:20px; height:29px; border-radius:4px; background:var(--panel2);
+        border:1.5px solid var(--accent); color:var(--accent); font-size:11px;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .field-area{
+        margin-top:12px; background:var(--panel); border:1.5px solid var(--line);
+        border-radius:12px; padding:10px 12px 12px; box-shadow:var(--shadow);
+      }
+      .stack-row{ display:flex; gap:5px; flex-wrap:wrap; align-items:flex-end; min-height:60px; }
+      .mini{
+        width:42px; height:58px; border-radius:7px; background:var(--panel);
+        border:2px solid var(--ac,#999); display:flex; flex-direction:column;
+        align-items:center; justify-content:center; position:relative; flex:none;
+      }
+      .mini .m-num{ font-size:19px; font-weight:900; line-height:1; }
+      .mini .m-ic{ font-size:12px; line-height:1.2; }
+      .mini .m-name{ font-size:8.5px; font-weight:700; color:var(--ink-dim); line-height:1.1; text-align:center; padding:0 1px; }
+      .mini.is-top{ width:54px; height:74px; box-shadow:0 0 0 2px var(--accent), var(--shadow); }
+      .mini.is-top .m-num{ font-size:25px; }
+      .mini.is-top::after{
+        content:"トップ"; position:absolute; top:-9px; right:-6px; background:var(--accent); color:#fff8ea;
+        font-size:9.5px; font-weight:800; padding:1px 6px; border-radius:10px;
+      }
+      .mini.free{ border-style:dashed; }
+      .top-info{ font-size:13.5px; margin-top:9px; line-height:1.6; color:var(--ink); }
+      .turn-banner{
+        margin-top:12px; text-align:center; font-weight:800; font-size:16.5px; padding:10px;
+        border-radius:10px; background:var(--panel2); border:1.5px solid var(--line);
+      }
+      .turn-banner.mine{ background:var(--accent); color:#fff8ea; border-color:var(--accent); }
+      .gamelog{
+        list-style:none; margin:12px 0 0; padding:10px 12px; background:var(--panel);
+        border:1.5px solid var(--line); border-radius:10px; font-size:13.5px; line-height:1.75;
+        max-height:168px; overflow-y:auto;
+      }
+      .gamelog li{ border-bottom:1px dashed var(--line); padding:2px 0; }
+      .gamelog li:last-child{ border-bottom:none; }
+      .gamelog .score-line{ font-weight:700; }
+      .my-area{ margin-top:14px; }
+      .my-hand{ display:flex; flex-wrap:wrap; gap:7px; margin-top:6px; }
+      .card{
+        width:60px; height:86px; border-radius:9px; background:var(--panel);
+        border:2.5px solid var(--ac,#999); padding:3px 2px; position:relative;
+        display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+        box-shadow:var(--shadow); color:var(--ink); flex:none;
+      }
+      .card .c-top{ font-size:12px; line-height:1; display:flex; gap:2px; align-items:center; }
+      .card .c-num{ font-size:30px; font-weight:900; line-height:1; }
+      .card .c-name{ font-size:10px; font-weight:800; line-height:1.15; text-align:center; }
+      .card .c-pts{ position:absolute; top:-7px; left:-5px; background:var(--panel2); border:1.5px solid var(--line); border-radius:10px; font-size:10px; font-weight:800; padding:0 5px; }
+      .card.special{ background:var(--panel2); }
+      .card.special .c-num{ font-size:15px; }
+      .card.playable{ outline:3px solid var(--good); outline-offset:1px; }
+      .card.selected{ transform:translateY(-8px); outline:3px solid var(--accent); outline-offset:1px; }
+      .card.dim{ opacity:.55; }
+      .action-bar{
+        margin-top:14px; background:var(--panel); border:1.5px solid var(--line); border-radius:12px;
+        padding:12px; box-shadow:var(--shadow);
+      }
+      .sel-info{ font-size:14px; line-height:1.65; min-height:24px; }
+      .action-btns{ display:flex; gap:10px; margin-top:10px; }
+      .action-btns .btn{ flex:1; padding:13px 8px; font-size:16.5px; }
+
+      /* ---------- modal ---------- */
+      .modal-veil{
+        position:fixed; inset:0; background:rgba(10,8,4,.55); display:flex;
+        align-items:center; justify-content:center; padding:18px; z-index:50;
+      }
+      .modal{
+        background:var(--panel); border-radius:14px; padding:20px; max-width:440px; width:100%;
+        max-height:86vh; overflow-y:auto; box-shadow:0 8px 30px rgba(0,0,0,.35);
+      }
+      .modal h2{ margin:0 0 8px; font-size:20px; }
+      .modal .m-body{ font-size:14.5px; line-height:1.8; white-space:pre-line; }
+      .pick-grid{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 4px; }
+      .pick-btn{
+        flex:1 1 60px; padding:12px 4px; font-size:17px; font-weight:800; border-radius:9px;
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+      }
+      .pick-btn.picked{ border-color:var(--accent); background:var(--accent); color:#fff8ea; }
+      .pick-label{ font-size:13px; font-weight:700; color:var(--ink-dim); margin-top:12px; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+
+      <!-- ============ MENU ============ -->
+      <section id="scr-menu">
+        <div class="title-wrap">
+          <div class="rune-row">ᚨ ᛋ ᚺ ᚱ ᚨ ᛏ ᛏ ᛖ ᛚ</div>
+          <h1 class="game-title">ASHRATTöL</h1>
+          <p class="subtitle">アシュラッテル ― ルーンを繋いでコンボを組む、頭脳派カードバトル</p>
+          <div><span class="version-banner">バージョン 1</span></div>
+        </div>
+        <div class="menu-btns">
+          <button class="big-btn primary" id="btn-bot">🤖　BOTと対戦（すぐ遊べる）</button>
+          <button class="big-btn" id="btn-online">🌐　オンライン対戦（部屋コードで接続）</button>
+          <button class="big-btn" id="btn-rules">📖　あそびかた（ルール説明）</button>
+        </div>
+        <p class="menu-note">
+          場のルーンに「同じ属性／同じ数字／数字が±1」のカードを繋いでいく2人対戦ゲーム。
+          繋ぎ方で役（ストレート／トリプル／ロングチェーン）が付き、得点が跳ね上がる。
+          特殊ルーンの使いどころと、どのカードを温存するかの読みが勝負を決める。3ラウンドの合計点で勝敗。
+        </p>
+      </section>
+
+      <!-- ============ ONLINE LOBBY ============ -->
+      <section id="scr-online" class="hidden">
+        <button class="back-link" id="btn-online-back">← もどる</button>
+        <div class="panel">
+          <h2>部屋を作る（ホスト）</h2>
+          <p class="status-line">部屋コードを相手に教えてください。相手がコードを入力して接続すると、対戦を開始できます。</p>
+          <div class="btn-row">
+            <button class="btn primary" id="btn-host">部屋を作る</button>
+          </div>
+          <div id="host-info" class="hidden">
+            <div class="room-code" id="host-code">----</div>
+            <p class="status-line" id="host-status">相手の接続を待っています…</p>
+            <div class="btn-row">
+              <button class="btn primary" id="btn-start" disabled>対戦開始</button>
+              <button class="btn" id="btn-resend1">🔁 再送信</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>部屋に入る（ゲスト）</h2>
+          <p class="status-line">教えてもらった4文字の部屋コードを入力してください。</p>
+          <input class="code-input" id="join-code" maxlength="4" placeholder="ABCD" autocomplete="off" />
+          <div class="btn-row">
+            <button class="btn primary" id="btn-join">接続する</button>
+            <button class="btn hidden" id="btn-resend2">🔁 再送信</button>
+          </div>
+          <p class="status-line" id="join-status"></p>
+        </div>
+        <p class="status-line warn hidden" id="ver-warn">⚠ バージョンが違います。2人ともリンクを開き直してください。</p>
+        <div class="area-label" style="margin-top:16px;">通信ログ</div>
+        <ul class="netlog" id="netlog"></ul>
+      </section>
+
+      <!-- ============ RULES ============ -->
+      <section id="scr-rules" class="hidden">
+        <button class="back-link" id="btn-rules-back">← もどる</button>
+        <div class="rules-body" id="rules-body"></div>
+      </section>
+
+      <!-- ============ GAME ============ -->
+      <section id="scr-game" class="hidden">
+        <div class="scorebar">
+          <div class="score-cell" id="cell-me">
+            <div class="who">あなた</div>
+            <div class="pts" id="score-me">0</div>
+            <div class="sub" id="sub-me">このラウンド 0点</div>
+          </div>
+          <div class="round-cell">
+            <div id="round-label">第1ラウンド</div>
+            <div class="deck-n" id="deck-label">山札 52</div>
+          </div>
+          <div class="score-cell" id="cell-opp">
+            <div class="who" id="who-opp">相手</div>
+            <div class="pts" id="score-opp">0</div>
+            <div class="sub" id="sub-opp">このラウンド 0点</div>
+          </div>
+        </div>
+
+        <div class="opp-area">
+          <div class="area-label" id="opp-label">相手の手札</div>
+          <div class="backs" id="opp-backs"></div>
+        </div>
+
+        <div class="field-area">
+          <div class="area-label">場のチェーン（右端がいまのトップ）</div>
+          <div class="stack-row" id="stack-row"></div>
+          <div class="top-info" id="top-info"></div>
+        </div>
+
+        <div class="turn-banner" id="turn-banner">―</div>
+
+        <ul class="gamelog" id="gamelog"></ul>
+
+        <div class="my-area">
+          <div class="area-label">あなたの手札（出せるカードは緑の枠）</div>
+          <div class="my-hand" id="my-hand"></div>
+          <div class="action-bar">
+            <div class="sel-info" id="sel-info">カードをタップして選んでください。</div>
+            <div class="action-btns">
+              <button class="btn primary" id="btn-play" disabled>出す</button>
+              <button class="btn" id="btn-draw">山札から引く</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="btn-quit">対戦をやめてメニューへ</button>
+          <button class="btn hidden" id="btn-resend3">🔁 再送信</button>
+        </div>
+        <ul class="netlog hidden" id="netlog2"></ul>
+      </section>
+    </div>
+
+    <!-- picker modal -->
+    <div class="modal-veil hidden" id="picker-veil">
+      <div class="modal">
+        <h2 id="picker-title">として出す</h2>
+        <p class="m-body" id="picker-desc"></p>
+        <div id="picker-attr-wrap">
+          <div class="pick-label">属性を選ぶ</div>
+          <div class="pick-grid" id="picker-attrs"></div>
+        </div>
+        <div id="picker-num-wrap">
+          <div class="pick-label">数字を選ぶ</div>
+          <div class="pick-grid" id="picker-nums"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="picker-ok" disabled>この内容で出す</button>
+          <button class="btn" id="picker-cancel">やめる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- result modal -->
+    <div class="modal-veil hidden" id="modal-veil">
+      <div class="modal">
+        <h2 id="modal-title"></h2>
+        <p class="m-body" id="modal-body"></p>
+        <div class="btn-row" id="modal-btns"></div>
+      </div>
+    </div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var VERSION = 1;
+var VER_STR = "ashrattol-v1";
+var ATTRS = {
+  tari: { name:"タリ", icon:"🌿", rune:"ᚹ", color:"#3f9e63" },
+  nobe: { name:"ノベ", icon:"💧", rune:"ᛚ", color:"#3a7bd5" },
+  rua:  { name:"ルア", icon:"🔥", rune:"ᚦ", color:"#e4572e" },
+  sea:  { name:"セア", icon:"⚡", rune:"ᛋ", color:"#c79a12" }
+};
+var ATTR_KEYS = ["tari","nobe","rua","sea"];
+var SPECIALS = {
+  toronto: { name:"トロントコッパー", pts:5,  copies:2, mark:"ᚨ", desc:"ワイルド。どの属性・数字としても繋げられる。" },
+  eaton:   { name:"イートン",         pts:4,  copies:2, mark:"ᛖ", desc:"属性が合えば、数字は自由に繋げられる。" },
+  suton:   { name:"スートン",         pts:4,  copies:2, mark:"ᛊ", desc:"数字が合えば、属性は自由に繋げられる。" },
+  keton:   { name:"ケートン",         pts:3,  copies:2, mark:"ᚲ", desc:"チェーンを断ち切り、新しい起点として置ける。" },
+  tani:    { name:"タニー",           pts:2,  copies:2, mark:"ᛏ", desc:"出すと山札から2枚引く補助ルーン。場には置かない。" },
+  heaton:  { name:"シュラッテ・ヒートン", pts:10, copies:1, mark:"ᚺ", desc:"手札がこれ1枚だけの時に出せるフィニッシュ専用。出札の得点2倍で上がる。" }
+};
+var ROUNDS_TOTAL = 3;
+var WIN_BONUS = 15;
+
+function buildDeck(){
+  var deck = [], i, n, c, k;
+  for (var a = 0; a < ATTR_KEYS.length; a++){
+    for (n = 1; n <= 7; n++){
+      for (c = 0; c < 2; c++){
+        deck.push({ id:"r-"+ATTR_KEYS[a]+"-"+n+"-"+c, kind:"rune", attr:ATTR_KEYS[a], num:n });
+      }
+    }
+  }
+  var keys = Object.keys(SPECIALS);
+  for (i = 0; i < keys.length; i++){
+    k = keys[i];
+    for (c = 0; c < SPECIALS[k].copies; c++){
+      deck.push({ id:"s-"+k+"-"+c, kind:"special", sp:k });
+    }
+  }
+  return deck;
+}
+function cardPts(card){ return card.kind === "rune" ? card.num : SPECIALS[card.sp].pts; }
+function cardLabel(card){
+  if (card.kind === "rune") return ATTRS[card.attr].icon + ATTRS[card.attr].name + card.num;
+  return SPECIALS[card.sp].name;
+}
+function mulberry32(seed){
+  var t = seed >>> 0;
+  return function(){
+    t += 0x6D2B79F5;
+    var r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleWith(deck, seed){
+  var rnd = mulberry32(seed), i, j, tmp;
+  var d = deck.slice();
+  for (i = d.length - 1; i > 0; i--){
+    j = Math.floor(rnd() * (i + 1));
+    tmp = d[i]; d[i] = d[j]; d[j] = tmp;
+  }
+  return d;
+}
+function $(id){ return document.getElementById(id); }
+function showScreen(id){
+  ["scr-menu","scr-online","scr-rules","scr-game"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo(0,0);
+}
+</script>
+<script>
+"use strict";
+/* ================= game state =================
+   Seat model: seat 0 and seat 1 play. In BOT mode me=0, BOT=1.
+   In online mode host=0, guest=1. Both ends simulate the same state
+   from the shared seed, so only play/draw events travel. */
+var G = null;
+var mySeat = 0;
+var selectedId = null;
+var botTimer = null;
+var roundOverTimer = null;
+
+function newGameState(mode, baseSeed){
+  return {
+    mode: mode,               // 'bot' | 'online'
+    baseSeed: baseSeed,
+    round: 1,
+    totals: [0,0],
+    roundPts: [0,0],
+    pile: [], hands: [[],[]], stack: [],   // stack entries: {card, attr, num, free, seat}
+    turn: 0, passes: 0, roundOver: false, matchOver: false,
+    log: []
+  };
+}
+function roundSeed(){ return (G.baseSeed + G.round * 7919) >>> 0; }
+
+function startMatch(mode, baseSeed){
+  G = newGameState(mode, baseSeed);
+  selectedId = null;
+  startRound();
+  showScreen("scr-game");
+  maybeBot();
+}
+function startRound(){
+  var deck = shuffleWith(buildDeck(), roundSeed());
+  G.hands = [ deck.slice(0,7), deck.slice(7,14) ];
+  var starter = deck[14];
+  G.pile = deck.slice(15);
+  G.stack = [ resolveEntry(starter, 0, null) ];
+  G.roundPts = [0,0];
+  G.passes = 0;
+  G.roundOver = false;
+  G.turn = (G.round % 2 === 1) ? 0 : 1;   // odd rounds: seat 0 first
+  selectedId = null;
+  glog("―― 第" + G.round + "ラウンド開始 ――");
+  glog("起点ルーン：" + cardLabel(starter) + " が場に公開された。先手は " + seatName(G.turn) + "。");
+  renderGame();
+}
+/* Resolve a played card into a stack entry. choice = {attr, num} for wild-ish cards. */
+function resolveEntry(card, seat, choice){
+  if (card.kind === "rune") return { card:card, attr:card.attr, num:card.num, free:false, seat:seat };
+  switch (card.sp){
+    case "toronto": return { card:card, attr:choice.attr, num:choice.num, free:false, seat:seat };
+    case "eaton":   return { card:card, attr:choice.attr, num:choice.num, free:false, seat:seat };
+    case "suton":   return { card:card, attr:choice.attr, num:choice.num, free:false, seat:seat };
+    case "keton":   return { card:card, attr:null, num:null, free:true, seat:seat };
+    case "heaton":  return { card:card, attr:null, num:null, free:true, seat:seat };
+  }
+  return { card:card, attr:null, num:null, free:true, seat:seat };
+}
+function topEntry(){ return G.stack[G.stack.length - 1]; }
+function seatName(seat){ return seat === mySeat ? "あなた" : (G.mode === "bot" ? "BOT" : "相手"); }
+
+/* ================= playability ================= */
+function canPlay(card, seat){
+  var hand = G.hands[seat];
+  if (card.kind === "special"){
+    if (card.sp === "heaton") return hand.length === 1;
+    return true; // toronto / eaton / suton / keton / tani are always playable
+  }
+  var top = topEntry();
+  if (top.free) return true;
+  return card.attr === top.attr || card.num === top.num ||
+         card.num === top.num + 1 || card.num === top.num - 1;
+}
+function unplayableReason(card, seat){
+  if (card.kind === "special" && card.sp === "heaton")
+    return "シュラッテ・ヒートンは手札がこの1枚だけの時にしか出せません。";
+  var top = topEntry();
+  if (top.free) return "";
+  return "トップの「" + entryLabel(top) + "」とは属性・数字・±1のどれも合いません。";
+}
+/* What the picker must ask for this special (given the current top). */
+function pickerNeeds(card){
+  var top = topEntry();
+  if (card.kind !== "special") return null;
+  if (card.sp === "toronto") return { attr:true, num:true };
+  if (card.sp === "eaton"){
+    if (top.free) return { attr:true, num:true };
+    return { attr:false, num:true, fixedAttr: top.attr };
+  }
+  if (card.sp === "suton"){
+    if (top.free) return { attr:true, num:true };
+    return { attr:true, num:false, fixedNum: top.num };
+  }
+  return null; // keton / tani / heaton need no choice
+}
+function entryLabel(e){
+  if (e.free) return e.card.kind === "special" ? SPECIALS[e.card.sp].name : "起点";
+  return ATTRS[e.attr].icon + ATTRS[e.attr].name + e.num;
+}
+
+/* ================= roles (役) ================= */
+function roleFor(stack){
+  var n = stack.length, best = { mult:1, name:"" };
+  function tail(k){ return stack.slice(n - k); }
+  if (n >= 3){
+    var t3 = tail(3);
+    if (t3.every(function(e){ return !e.free; })){
+      if (t3[0].num === t3[1].num && t3[1].num === t3[2].num){
+        best = { mult:3, name:"トリプル（同じ数字×3）" };
+      } else if (t3[0].attr === t3[1].attr && t3[1].attr === t3[2].attr){
+        var d1 = t3[1].num - t3[0].num, d2 = t3[2].num - t3[1].num;
+        if ((d1 === 1 && d2 === 1) || (d1 === -1 && d2 === -1)){
+          best = { mult:2, name:"ストレート（同属性で数字が連続）" };
+        }
+      }
+    }
+  }
+  if (n >= 4){
+    var run = 0, attr = null;
+    for (var i = n - 1; i >= 0; i--){
+      var e = stack[i];
+      if (e.free) break;
+      if (attr === null){ attr = e.attr; run = 1; }
+      else if (e.attr === attr) run++;
+      else break;
+    }
+    if (run >= 4 && best.mult < 2) best = { mult:2, name:"ロングチェーン（同属性" + run + "枚連続）" };
+  }
+  return best;
+}
+
+/* ================= actions ================= */
+function doPlay(seat, cardId, choice){
+  if (!G || G.roundOver || G.turn !== seat) return false;
+  var hand = G.hands[seat];
+  var idx = -1;
+  for (var i = 0; i < hand.length; i++) if (hand[i].id === cardId) idx = i;
+  if (idx < 0) return false;
+  var card = hand[idx];
+  if (!canPlay(card, seat)) return false;
+
+  hand.splice(idx, 1);
+  G.passes = 0;
+  var who = seatName(seat);
+
+  if (card.kind === "special" && card.sp === "tani"){
+    var drawn = 0;
+    while (drawn < 2 && G.pile.length > 0){ hand.push(G.pile.pop()); drawn++; }
+    G.roundPts[seat] += SPECIALS.tani.pts;
+    glog(who + "：タニー（補助）を出した。基本 " + SPECIALS.tani.pts + "点、山札から" + drawn + "枚引いた。場のトップは変わらない。", true);
+    afterAction(seat);
+    return true;
+  }
+
+  var entry = resolveEntry(card, seat, choice || {});
+  G.stack.push(entry);
+  var base = cardPts(card);
+  var role = roleFor(G.stack);
+  var pts = base * role.mult;
+  var finisher = (card.kind === "special" && card.sp === "heaton");
+  if (finisher) pts *= 2;
+  G.roundPts[seat] += pts;
+
+  var line = who + "：" + cardLabel(card) + " を出した。";
+  if (card.kind === "special" && (card.sp === "toronto" || card.sp === "eaton" || card.sp === "suton"))
+    line += "（" + ATTRS[entry.attr].name + entry.num + " として）";
+  if (card.kind === "special" && card.sp === "keton")
+    line += "チェーンを断ち切った！ 次はどのカードでも出せる。";
+  var calc = "基本 " + base + "点";
+  if (role.mult > 1) calc += " → " + role.name + " ×" + role.mult;
+  if (finisher) calc += " → フィニッシュ ×2";
+  calc += " ＝ " + pts + "点";
+  glog(line, false);
+  glog("🧮 得点内訳：" + calc, true);
+
+  if (hand.length === 0){ endRound(seat); return true; }
+  afterAction(seat);
+  return true;
+}
+function doDraw(seat){
+  if (!G || G.roundOver || G.turn !== seat) return false;
+  var who = seatName(seat);
+  if (G.pile.length > 0){
+    var c = G.pile.pop();
+    G.hands[seat].push(c);
+    G.passes = 0;
+    glog(who + "：山札から1枚引いてターンを終えた。（残り山札 " + G.pile.length + "枚）");
+  } else {
+    G.passes++;
+    glog(who + "：山札が尽きているのでパス。（連続パス " + G.passes + "）");
+    if (G.passes >= 2){ endRound(-1); return true; }
+  }
+  afterAction(seat);
+  return true;
+}
+function afterAction(seat){
+  G.turn = 1 - seat;
+  if (seat === mySeat) selectedId = null;
+  renderGame();
+  maybeBot();
+}
+function handSum(seat){
+  return G.hands[seat].reduce(function(s, c){ return s + cardPts(c); }, 0);
+}
+function endRound(winnerSeat){
+  G.roundOver = true;
+  var lines = [];
+  lines.push("第" + G.round + "ラウンド終了！");
+  var pen = [0,0], bonus = [0,0];
+  if (winnerSeat >= 0){
+    bonus[winnerSeat] = WIN_BONUS;
+    var loser = 1 - winnerSeat;
+    pen[loser] = handSum(loser);
+    lines.push(seatName(winnerSeat) + " が手札を出し切って上がり！ ボーナス +" + WIN_BONUS + "点。");
+    lines.push(seatName(loser) + " は残り手札の合計 " + pen[loser] + "点ぶんマイナス。");
+  } else {
+    pen[0] = handSum(0); pen[1] = handSum(1);
+    lines.push("山札が尽き、両者連続で引いた（パスした）ためラウンド終了。");
+    lines.push("両者とも残り手札の合計ぶんマイナス（あなた -" + pen[mySeat] + "点 / " + seatName(1-mySeat) + " -" + pen[1-mySeat] + "点）。");
+  }
+  for (var s = 0; s < 2; s++) G.totals[s] += G.roundPts[s] + bonus[s] - pen[s];
+  lines.push("このラウンド：あなた " + G.roundPts[mySeat] + "点" + (bonus[mySeat] ? " +ボーナス" + bonus[mySeat] : "") + (pen[mySeat] ? " -" + pen[mySeat] : "") +
+             " ／ " + seatName(1-mySeat) + " " + G.roundPts[1-mySeat] + "点" + (bonus[1-mySeat] ? " +ボーナス" + bonus[1-mySeat] : "") + (pen[1-mySeat] ? " -" + pen[1-mySeat] : ""));
+  lines.push("合計点：あなた " + G.totals[mySeat] + "点 ／ " + seatName(1-mySeat) + " " + G.totals[1-mySeat] + "点");
+  glog(lines[0], true);
+  renderGame();
+  var isFinal = (G.round >= ROUNDS_TOTAL);
+  if (isFinal) G.matchOver = true;
+  var body = lines.join("\n");
+  if (isFinal){
+    var win = G.totals[mySeat] > G.totals[1-mySeat];
+    var draw = G.totals[mySeat] === G.totals[1-mySeat];
+    body += "\n\n" + (draw ? "引き分け！" : (win ? "🏆 あなたの勝利！" : "相手の勝利…"));
+    showModal("対戦結果", body, [
+      { label:"もう一度対戦", primary:true, fn:function(){ hideModal(); rematch(); } },
+      { label:"メニューに戻る", fn:function(){ hideModal(); quitToMenu(); } }
+    ]);
+  } else {
+    body += "\n\nまもなく次のラウンドが始まります。";
+    showModal("ラウンド結果", body, [
+      { label:"次のラウンドへ", primary:true, fn:function(){ hideModal(); advanceRound(); } }
+    ]);
+    roundOverTimer = setTimeout(function(){ hideModal(); advanceRound(); }, 6000);
+  }
+}
+function advanceRound(){
+  if (roundOverTimer){ clearTimeout(roundOverTimer); roundOverTimer = null; }
+  if (!G || !G.roundOver || G.matchOver) return;
+  G.round++;
+  startRound();
+  maybeBot();
+}
+function rematch(){
+  if (G.mode === "bot"){
+    startMatch("bot", (Math.random() * 1e9) >>> 0);
+  } else if (net.isHost){
+    var seed = (Math.random() * 1e9) >>> 0;
+    netSend({ t:"start", seed: seed });
+    startMatch("online", seed);
+  } else {
+    netSend({ t:"wantRematch" });
+    toast("ホストに再戦をリクエストしました。ホストが開始するまでお待ちください。");
+  }
+}
+function quitToMenu(){
+  if (botTimer){ clearTimeout(botTimer); botTimer = null; }
+  if (roundOverTimer){ clearTimeout(roundOverTimer); roundOverTimer = null; }
+  if (G && G.mode === "online") netSend({ t:"bye" });
+  G = null;
+  showScreen("scr-menu");
+}
+
+/* ================= log / toast / modal ================= */
+function glog(msg, strong){
+  if (!G) return;
+  G.log.unshift({ msg: msg, strong: !!strong });
+  if (G.log.length > 40) G.log.pop();
+  var el = $("gamelog");
+  if (el && !$("scr-game").classList.contains("hidden")) renderLog();
+}
+function renderLog(){
+  var el = $("gamelog");
+  el.innerHTML = G.log.map(function(l){
+    return "<li" + (l.strong ? " class=\"score-line\"" : "") + ">" + escapeHtml(l.msg) + "</li>";
+  }).join("");
+}
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+var toastTimer = null;
+function toast(msg){
+  showModal("お知らせ", msg, [{ label:"OK", primary:true, fn:function(){ hideModal(); } }]);
+}
+function showModal(title, body, btns){
+  $("modal-title").textContent = title;
+  $("modal-body").textContent = body;
+  var wrap = $("modal-btns");
+  wrap.innerHTML = "";
+  btns.forEach(function(b){
+    var btn = document.createElement("button");
+    btn.className = "btn" + (b.primary ? " primary" : "");
+    btn.textContent = b.label;
+    btn.addEventListener("click", b.fn);
+    wrap.appendChild(btn);
+  });
+  $("modal-veil").classList.remove("hidden");
+}
+function hideModal(){ $("modal-veil").classList.add("hidden"); }
+
+/* ================= rendering ================= */
+function renderGame(){
+  if (!G) return;
+  var me = mySeat, opp = 1 - mySeat;
+  $("score-me").textContent = G.totals[me];
+  $("sub-me").textContent = "このラウンド " + G.roundPts[me] + "点";
+  $("score-opp").textContent = G.totals[opp];
+  $("sub-opp").textContent = "このラウンド " + G.roundPts[opp] + "点";
+  $("who-opp").textContent = G.mode === "bot" ? "BOT" : "相手";
+  $("round-label").textContent = "第" + G.round + "ラウンド";
+  $("deck-label").textContent = "山札 " + G.pile.length + "枚";
+  $("cell-me").classList.toggle("turn-now", G.turn === me && !G.roundOver);
+  $("cell-opp").classList.toggle("turn-now", G.turn === opp && !G.roundOver);
+
+  $("opp-label").textContent = (G.mode === "bot" ? "BOT" : "相手") + "の手札（" + G.hands[opp].length + "枚）";
+  $("opp-backs").innerHTML = G.hands[opp].map(function(){ return "<div class=\"back\">ᚨ</div>"; }).join("");
+
+  var tail = G.stack.slice(-7);
+  $("stack-row").innerHTML = tail.map(function(e, i){
+    var isTop = i === tail.length - 1;
+    var color = e.free ? "#999" : ATTRS[e.attr].color;
+    var inner;
+    if (e.card.kind === "special" && e.free)
+      inner = "<div class=\"m-ic\">" + SPECIALS[e.card.sp].mark + "</div><div class=\"m-name\">" + SPECIALS[e.card.sp].name + "</div>";
+    else if (e.card.kind === "special")
+      inner = "<div class=\"m-ic\">" + ATTRS[e.attr].icon + "</div><div class=\"m-num\">" + e.num + "</div><div class=\"m-name\">" + SPECIALS[e.card.sp].name + "</div>";
+    else
+      inner = "<div class=\"m-ic\">" + ATTRS[e.attr].icon + "</div><div class=\"m-num\">" + e.num + "</div><div class=\"m-name\">" + ATTRS[e.attr].name + "</div>";
+    return "<div class=\"mini" + (isTop ? " is-top" : "") + (e.free ? " free" : "") + "\" style=\"--ac:" + color + "\">" + inner + "</div>";
+  }).join("");
+
+  var top = topEntry();
+  var info = "";
+  if (top.free){
+    info = "トップは「" + entryLabel(top) + "」。チェーンは断ち切られていて、次はどのカードでも出せます。";
+  } else {
+    info = "トップは " + ATTRS[top.attr].icon + ATTRS[top.attr].name + top.num + "。出せるのは「同じ属性／同じ数字／数字が±1（" + (top.num-1) + "か" + (top.num+1) + "）」のカードです。";
+    var role = currentChainInfo();
+    if (role) info += " " + role;
+  }
+  $("top-info").textContent = info;
+
+  var banner = $("turn-banner");
+  if (G.roundOver){ banner.textContent = "ラウンド終了"; banner.className = "turn-banner"; }
+  else if (G.turn === me){ banner.textContent = "あなたの番です"; banner.className = "turn-banner mine"; }
+  else { banner.textContent = (G.mode === "bot" ? "BOT" : "相手") + "の番です…"; banner.className = "turn-banner"; }
+
+  renderHand();
+  renderLog();
+  $("btn-draw").textContent = G.pile.length > 0 ? "山札から引く" : "パスする";
+  $("btn-draw").disabled = !(G.turn === me && !G.roundOver);
+  $("btn-resend3").classList.toggle("hidden", G.mode !== "online");
+  $("netlog2").classList.toggle("hidden", G.mode !== "online");
+}
+function currentChainInfo(){
+  var n = G.stack.length, run = 0, attr = null;
+  for (var i = n - 1; i >= 0; i--){
+    var e = G.stack[i];
+    if (e.free) break;
+    if (attr === null){ attr = e.attr; run = 1; }
+    else if (e.attr === attr) run++;
+    else break;
+  }
+  if (run >= 2 && attr) return "現在 " + ATTRS[attr].name + " が" + run + "枚連続中（4枚でロングチェーン×2）。";
+  return "";
+}
+function renderHand(){
+  var me = mySeat;
+  var wrap = $("my-hand");
+  var myTurn = G.turn === me && !G.roundOver;
+  wrap.innerHTML = "";
+  G.hands[me].forEach(function(card){
+    var b = document.createElement("button");
+    var playable = myTurn && canPlay(card, me);
+    b.className = "card" + (card.kind === "special" ? " special" : "") +
+      (playable ? " playable" : "") +
+      (selectedId === card.id ? " selected" : "") +
+      (!playable ? " dim" : "");
+    b.style.setProperty("--ac", card.kind === "rune" ? ATTRS[card.attr].color : "#8a7a4a");
+    if (card.kind === "rune"){
+      b.innerHTML = "<span class=\"c-pts\">" + card.num + "点</span>" +
+        "<span class=\"c-top\">" + ATTRS[card.attr].icon + "<span>" + ATTRS[card.attr].rune + "</span></span>" +
+        "<span class=\"c-num\">" + card.num + "</span>" +
+        "<span class=\"c-name\">" + ATTRS[card.attr].name + "</span>";
+    } else {
+      var sp = SPECIALS[card.sp];
+      b.innerHTML = "<span class=\"c-pts\">" + sp.pts + "点</span>" +
+        "<span class=\"c-top\">" + sp.mark + "</span>" +
+        "<span class=\"c-num\">" + sp.mark + "</span>" +
+        "<span class=\"c-name\">" + sp.name + "</span>";
+    }
+    b.setAttribute("aria-label", cardLabel(card));
+    b.addEventListener("click", function(){ selectCard(card.id); });
+    wrap.appendChild(b);
+  });
+  updateSelInfo();
+}
+function findMyCard(id){
+  var hand = G.hands[mySeat];
+  for (var i = 0; i < hand.length; i++) if (hand[i].id === id) return hand[i];
+  return null;
+}
+function selectCard(id){
+  if (!G || G.roundOver || G.turn !== mySeat) return;
+  selectedId = (selectedId === id) ? null : id;
+  renderHand();
+}
+function updateSelInfo(){
+  var info = $("sel-info"), playBtn = $("btn-play");
+  if (!G || G.turn !== mySeat || G.roundOver){
+    info.textContent = G && G.roundOver ? "ラウンド終了。結果を確認してください。" : "相手の番です。";
+    playBtn.disabled = true; return;
+  }
+  var card = selectedId ? findMyCard(selectedId) : null;
+  if (!card){
+    info.textContent = "カードをタップして選んでください。出せない時は「山札から引く」でもOK（引くことを選ぶこともできます）。";
+    playBtn.disabled = true; return;
+  }
+  var label = cardLabel(card) + "（" + cardPts(card) + "点）";
+  if (card.kind === "special") label += "：" + SPECIALS[card.sp].desc;
+  if (canPlay(card, mySeat)){
+    info.textContent = label + " を出せます。";
+    playBtn.disabled = false;
+  } else {
+    info.textContent = label + " は今は出せません。" + unplayableReason(card, mySeat);
+    playBtn.disabled = true;
+  }
+}
+</script>
+<script>
+"use strict";
+/* ================= picker for wild-ish specials ================= */
+var pickerState = null;
+function openPicker(card, needs, onDone){
+  pickerState = { card: card, needs: needs, attr: needs.fixedAttr || null, num: needs.fixedNum || null, onDone: onDone };
+  $("picker-title").textContent = SPECIALS[card.sp].name + " として出す";
+  $("picker-desc").textContent = SPECIALS[card.sp].desc +
+    (needs.fixedAttr ? "\n属性はトップと同じ「" + ATTRS[needs.fixedAttr].name + "」になります。" : "") +
+    (needs.fixedNum ? "\n数字はトップと同じ「" + needs.fixedNum + "」になります。" : "");
+  $("picker-attr-wrap").classList.toggle("hidden", !needs.attr);
+  $("picker-num-wrap").classList.toggle("hidden", !needs.num);
+  var aw = $("picker-attrs"); aw.innerHTML = "";
+  ATTR_KEYS.forEach(function(k){
+    var b = document.createElement("button");
+    b.className = "pick-btn";
+    b.textContent = ATTRS[k].icon + " " + ATTRS[k].name;
+    b.addEventListener("click", function(){ pickerState.attr = k; refreshPicker(); });
+    b.dataset.attr = k;
+    aw.appendChild(b);
+  });
+  var nw = $("picker-nums"); nw.innerHTML = "";
+  for (var n = 1; n <= 7; n++){
+    (function(num){
+      var b = document.createElement("button");
+      b.className = "pick-btn";
+      b.textContent = num;
+      b.addEventListener("click", function(){ pickerState.num = num; refreshPicker(); });
+      b.dataset.num = num;
+      nw.appendChild(b);
+    })(n);
+  }
+  $("picker-veil").classList.remove("hidden");
+  refreshPicker();
+}
+function refreshPicker(){
+  if (!pickerState) return;
+  Array.prototype.forEach.call($("picker-attrs").children, function(b){
+    b.classList.toggle("picked", pickerState.attr === b.dataset.attr);
+  });
+  Array.prototype.forEach.call($("picker-nums").children, function(b){
+    b.classList.toggle("picked", pickerState.num === Number(b.dataset.num));
+  });
+  var ok = (!pickerState.needs.attr || pickerState.attr) && (!pickerState.needs.num || pickerState.num);
+  $("picker-ok").disabled = !ok;
+}
+function closePicker(){ pickerState = null; $("picker-veil").classList.add("hidden"); }
+
+/* ================= my actions (local + online send) ================= */
+function myPlay(card, choice){
+  if (G.mode === "online"){
+    netSend({ t:"play", round: G.round, cardId: card.id, choice: choice || null });
+  }
+  doPlay(mySeat, card.id, choice || {});
+}
+function myDraw(){
+  if (!G || G.turn !== mySeat || G.roundOver) return;
+  if (G.mode === "online") netSend({ t:"draw", round: G.round });
+  doDraw(mySeat);
+}
+
+/* ================= BOT ================= */
+function maybeBot(){
+  if (!G || G.mode !== "bot" || G.roundOver || G.turn !== 1) return;
+  if (botTimer) clearTimeout(botTimer);
+  botTimer = setTimeout(function(){
+    botTimer = null;
+    if (!G || G.roundOver || G.turn !== 1) return;
+    botAct();
+  }, 950);
+}
+/* Evaluate the best declaration for a special; returns {choice, pts} */
+function evalSpecial(seat, card){
+  var needs = pickerNeeds(card);
+  var base = cardPts(card);
+  if (!needs) return { choice: {}, pts: base * roleMultIf(card, {}) };
+  var best = null;
+  var attrs = needs.attr ? ATTR_KEYS : [needs.fixedAttr];
+  var nums = needs.num ? [1,2,3,4,5,6,7] : [needs.fixedNum];
+  attrs.forEach(function(a){
+    nums.forEach(function(n){
+      var choice = { attr: a, num: n };
+      var m = roleMultIf(card, choice);
+      var pts = base * m;
+      if (!best || pts > best.pts) best = { choice: choice, pts: pts };
+    });
+  });
+  return best;
+}
+function roleMultIf(card, choice){
+  var entry = resolveEntry(card, 0, choice || {});
+  var saved = G.stack;
+  var testStack = saved.concat([entry]);
+  return roleFor(testStack).mult;
+}
+function botAct(){
+  var seat = 1, hand = G.hands[seat];
+  var normalBest = null, specialBest = null;
+  hand.forEach(function(card){
+    if (!canPlay(card, seat)) return;
+    if (card.kind === "rune"){
+      var pts = card.num * roleMultIf(card, {});
+      if (!normalBest || pts > normalBest.pts) normalBest = { card: card, choice: {}, pts: pts };
+    } else {
+      if (card.sp === "tani"){
+        var tPts = SPECIALS.tani.pts + (hand.length <= 3 ? 3 : 0); // low hand: drawing is valuable
+        if (!specialBest || tPts > specialBest.pts) specialBest = { card: card, choice: {}, pts: tPts };
+      } else {
+        var ev = evalSpecial(seat, card);
+        if (!specialBest || ev.pts > specialBest.pts) specialBest = { card: card, choice: ev.choice, pts: ev.pts };
+      }
+    }
+  });
+  var pick = normalBest || specialBest;   // specials are kept in reserve while a normal play exists
+  if (pick) doPlay(seat, pick.card.id, pick.choice);
+  else doDraw(seat);
+}
+
+/* ================= online (PeerJS) ================= */
+var PEER_PREFIX = "ashrattol-";
+var net = {
+  peer: null, conn: null, isHost: false, code: "",
+  seqOut: 0, seenSeq: {}, unacked: {}, resendTimer: null,
+  peerVersionOk: null, started: false, dead: false
+};
+function netLog(msg){
+  var line = "[" + new Date().toLocaleTimeString("ja-JP") + "] " + msg;
+  ["netlog","netlog2"].forEach(function(id){
+    var el = $(id);
+    if (!el) return;
+    var li = document.createElement("li");
+    li.textContent = line;
+    el.insertBefore(li, el.firstChild);
+    while (el.children.length > 30) el.removeChild(el.lastChild);
+  });
+}
+function loadPeerJS(cb){
+  if (window.Peer){ cb(); return; }
+  var s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+  s.onload = cb;
+  s.onerror = function(){ netLog("PeerJSの読み込みに失敗しました。通信環境を確認してください。"); };
+  document.head.appendChild(s);
+}
+var ICE_CONFIG = { iceServers: [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:stun1.l.google.com:19302" },
+  { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:a.relay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:a.relay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }
+]};
+function randomCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+  for (var i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+function netReset(){
+  if (net.resendTimer){ clearInterval(net.resendTimer); net.resendTimer = null; }
+  if (net.peer){ try { net.peer.destroy(); } catch(e){} }
+  net.peer = null; net.conn = null; net.seqOut = 0; net.seenSeq = {}; net.unacked = {};
+  net.peerVersionOk = null; net.started = false; net.dead = false;
+}
+function netSend(obj){
+  if (!net.conn || !net.conn.open) { netLog("送信できません（未接続）：" + obj.t); return; }
+  obj.seq = ++net.seqOut;
+  net.unacked[obj.seq] = obj;
+  try { net.conn.send(obj); netLog("送信：" + obj.t + " #" + obj.seq); }
+  catch(e){ netLog("送信エラー：" + obj.t); }
+}
+function resendUnacked(){
+  if (!net.conn || !net.conn.open) return;
+  var keys = Object.keys(net.unacked);
+  if (keys.length === 0){ netLog("再送する未受領メッセージはありません。"); return; }
+  keys.forEach(function(k){
+    try { net.conn.send(net.unacked[k]); } catch(e){}
+  });
+  netLog("未受領メッセージを再送しました（" + keys.length + "件）。");
+}
+function startResendLoop(){
+  if (net.resendTimer) clearInterval(net.resendTimer);
+  net.resendTimer = setInterval(function(){
+    if (!net.conn || !net.conn.open) return;
+    var keys = Object.keys(net.unacked);
+    if (keys.length === 0) return;
+    keys.forEach(function(k){ try { net.conn.send(net.unacked[k]); } catch(e){} });
+    netLog("受領確認がないため再送しました（" + keys.length + "件）。");
+  }, 3000);
+}
+function wireConn(conn){
+  net.conn = conn;
+  conn.on("open", function(){
+    netLog("接続が開きました。");
+    netSend({ t:"hello", v: VER_STR });
+    startResendLoop();
+    if (net.isHost){
+      $("host-status").textContent = "接続しました！「対戦開始」を押してください。";
+      $("btn-start").disabled = false;
+    } else {
+      $("join-status").textContent = "接続しました。ホストが対戦を開始するのを待っています…";
+      $("btn-resend2").classList.remove("hidden");
+      netSend({ t:"wantStart" });
+    }
+  });
+  conn.on("data", function(msg){
+    if (!msg || typeof msg !== "object") return;
+    if (msg.ackFor != null){
+      if (net.unacked[msg.ackFor]){ delete net.unacked[msg.ackFor]; netLog("受領確認 ack #" + msg.ackFor); }
+      return;
+    }
+    if (msg.seq != null){
+      try { conn.send({ ackFor: msg.seq }); } catch(e){}
+      if (net.seenSeq[msg.seq]){ netLog("重複メッセージを破棄：" + msg.t + " #" + msg.seq); return; }
+      net.seenSeq[msg.seq] = true;
+    }
+    netLog("受信：" + msg.t + (msg.seq != null ? " #" + msg.seq : ""));
+    handleNetMsg(msg);
+  });
+  conn.on("close", function(){
+    netLog("接続が閉じられました（切断）。");
+    net.dead = true;
+    if (G && G.mode === "online" && !G.matchOver){
+      showModal("接続が切れました", "相手との接続が切断されました。メニューに戻ります。", [
+        { label:"メニューに戻る", primary:true, fn:function(){ hideModal(); quitToMenu(); } }
+      ]);
+    }
+  });
+  if (conn.peerConnection){
+    conn.peerConnection.addEventListener("iceconnectionstatechange", function(){
+      var st = conn.peerConnection.iceConnectionState;
+      netLog("ICE状態：" + st + (st === "disconnected" ? "（一時的な揺れです。切断扱いにはしません）" : ""));
+    });
+  }
+  conn.on("error", function(err){
+    netLog("接続エラー（軽微なものは無視して続行）：" + (err && err.type ? err.type : err));
+  });
+}
+function handleNetMsg(msg){
+  switch (msg.t){
+    case "hello":
+      if (msg.v !== VER_STR){
+        net.peerVersionOk = false;
+        $("ver-warn").classList.remove("hidden");
+        netLog("バージョン不一致：相手=" + msg.v + " / 自分=" + VER_STR);
+        if (G) toast("⚠ バージョンが違います。2人ともリンクを開き直してください。");
+      } else {
+        net.peerVersionOk = true;
+        netLog("バージョン一致（" + VER_STR + "）。");
+      }
+      break;
+    case "wantStart":
+      if (net.isHost && G && G.mode === "online") netSend({ t:"start", seed: G.baseSeed });
+      else if (net.isHost) netLog("相手が開始待ちです。「対戦開始」を押してください。");
+      break;
+    case "wantRematch":
+      if (net.isHost) toast("相手が再戦を希望しています。「もう一度対戦」を押すと再戦が始まります。");
+      break;
+    case "start":
+      if (!net.isHost){
+        net.started = true;
+        mySeat = 1;
+        startMatch("online", msg.seed >>> 0);
+      }
+      break;
+    case "play":
+      if (G && G.mode === "online"){
+        if (msg.round > G.round && G.roundOver) advanceRound();
+        if (msg.round === G.round) doPlay(1 - mySeat, msg.cardId, msg.choice || {});
+      }
+      break;
+    case "draw":
+      if (G && G.mode === "online"){
+        if (msg.round > G.round && G.roundOver) advanceRound();
+        if (msg.round === G.round) doDraw(1 - mySeat);
+      }
+      break;
+    case "bye":
+      netLog("相手が対戦を終了しました。");
+      if (G && G.mode === "online"){
+        showModal("相手が退出しました", "相手が対戦を終了しました。メニューに戻ります。", [
+          { label:"メニューに戻る", primary:true, fn:function(){ hideModal(); quitToMenu(); } }
+        ]);
+      }
+      break;
+  }
+}
+function hostRoom(){
+  loadPeerJS(function(){
+    netReset();
+    net.isHost = true; mySeat = 0;
+    net.code = randomCode();
+    netLog("PeerJSを読み込みました。部屋を作成します…");
+    var peer = new Peer(PEER_PREFIX + net.code.toLowerCase(), { config: ICE_CONFIG, debug: 0 });
+    net.peer = peer;
+    peer.on("open", function(){
+      $("host-info").classList.remove("hidden");
+      $("host-code").textContent = net.code;
+      $("host-status").textContent = "相手の接続を待っています…（このコードを相手に伝えてください）";
+      netLog("部屋を作成しました。コード：" + net.code);
+    });
+    peer.on("connection", function(conn){
+      netLog("相手が接続してきました。");
+      wireConn(conn);
+    });
+    peer.on("error", function(err){
+      netLog("Peerエラー：" + (err && err.type ? err.type : err) + "（操作は凍結しません）");
+      if (err && err.type === "unavailable-id"){
+        net.code = randomCode();
+        $("host-status").textContent = "コードが重複しました。新しいコードで作り直してください。";
+      }
+    });
+    peer.on("disconnected", function(){
+      netLog("シグナリングから切断されました。再接続を試みます。");
+      try { peer.reconnect(); } catch(e){}
+    });
+  });
+}
+function joinRoom(){
+  var code = $("join-code").value.trim().toUpperCase();
+  if (code.length !== 4){ $("join-status").textContent = "4文字の部屋コードを入力してください。"; return; }
+  loadPeerJS(function(){
+    netReset();
+    net.isHost = false; mySeat = 1;
+    net.code = code;
+    netLog("PeerJSを読み込みました。部屋 " + code + " に接続します…");
+    $("join-status").textContent = "接続中…";
+    var peer = new Peer({ config: ICE_CONFIG, debug: 0 });
+    net.peer = peer;
+    peer.on("open", function(){
+      var conn = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true });
+      wireConn(conn);
+    });
+    peer.on("error", function(err){
+      netLog("Peerエラー：" + (err && err.type ? err.type : err) + "（操作は凍結しません）");
+      if (err && err.type === "peer-unavailable")
+        $("join-status").textContent = "そのコードの部屋が見つかりません。コードを確認してください。";
+    });
+    peer.on("disconnected", function(){
+      netLog("シグナリングから切断されました。再接続を試みます。");
+      try { peer.reconnect(); } catch(e){}
+    });
+  });
+}
+
+/* ================= rules text ================= */
+var RULES_HTML = [
+"<h2>このゲームについて</h2>",
+"<p>ASHRATTöL（アシュラッテル）は、ルーンカードを場に繋いでコンボ（役）を作り、得点を競う2人対戦カードゲームです。運だけでなく、どのカードをいつ出すか、どの特殊ルーンを温存するかという読みと計算が勝負を決めます。対戦は全3ラウンド、合計点が高い方の勝利です。</p>",
+"<h2>カード構成（全67枚）</h2>",
+"<p><strong>ルーンカード（56枚）</strong>：4つの属性 × 数字1〜7 × 各2枚。</p>",
+"<ul>",
+"<li><span class='attr-chip' style='background:#3f9e63'>🌿 タリ</span> 緑の属性</li>",
+"<li><span class='attr-chip' style='background:#3a7bd5'>💧 ノベ</span> 青の属性</li>",
+"<li><span class='attr-chip' style='background:#e4572e'>🔥 ルア</span> 赤の属性</li>",
+"<li><span class='attr-chip' style='background:#c79a12'>⚡ セア</span> 黄の属性</li>",
+"</ul>",
+"<p><strong>特殊ルーン（11枚）</strong>：トロントコッパー×2、イートン×2、スートン×2、ケートン×2、タニー×2、シュラッテ・ヒートン×1。効果は後述します。特殊ルーンには「点数」が決まっていて、出す時の基本点と、ラウンド終了時に手札に残っていた場合のマイナス計算にはその点数を数字の代わりに使います。</p>",
+"<h2>ゲームの進み方</h2>",
+"<ul>",
+"<li>各自、手札7枚でスタートします。場には最初の1枚（起点ルーン）が公開されて置かれます。</li>",
+"<li>先手・後手はラウンドごとに交代します（第1ラウンドはホスト／あなた側が先手）。</li>",
+"<li>自分のターンに、手札から1枚を場の一番上（トップ）に繋いで出します。出したらターンは相手に移ります。</li>",
+"</ul>",
+"<h2>カードの出し方</h2>",
+"<p>場のトップのルーンに対して、次のどれか1つを満たすカードだけが出せます。</p>",
+"<ul>",
+"<li><strong>同じ属性</strong>である</li>",
+"<li><strong>同じ数字</strong>である</li>",
+"<li><strong>数字が±1</strong>である（例：トップが5なら4か6）</li>",
+"</ul>",
+"<p>特殊ルーンは、それぞれの効果の条件で出せます（次項）。画面では、出せるカードに緑の枠が付きます。</p>",
+"<h2>特殊ルーンの効果</h2>",
+"<table>",
+"<tr><th>名前</th><th>点数</th><th>効果</th></tr>",
+"<tr><td>トロントコッパー</td><td>5点</td><td><strong>ワイルド。</strong>いつでも出せて、出す時に好きな属性と数字を宣言できます。その属性・数字のルーンとして場に置かれ、役の判定にもその値で数えます。</td></tr>",
+"<tr><td>イートン</td><td>4点</td><td><strong>数字の制限を無視。</strong>いつでも出せます。属性はトップと同じになり、数字は好きなものを宣言できます。</td></tr>",
+"<tr><td>スートン</td><td>4点</td><td><strong>属性の制限を無視。</strong>いつでも出せます。数字はトップと同じになり、属性は好きなものを宣言できます。</td></tr>",
+"<tr><td>ケートン</td><td>3点</td><td><strong>チェーン断ち切り。</strong>いつでも出せます。場の流れをリセットし、新しい起点になります。ケートンの次に出す人は、どのカードでも自由に出せます。相手のコンボの流れを壊すのにも使えます。</td></tr>",
+"<tr><td>タニー</td><td>2点</td><td><strong>補助。</strong>いつでも出せます。出すと山札から2枚引いて手札に加えます。タニー自体は場には置かれず、場のトップは変わりません。出したらターンは相手に移ります。</td></tr>",
+"<tr><td>シュラッテ・ヒートン</td><td>10点</td><td><strong>フィニッシュ専用の最強ルーン。</strong>自分の手札がこの1枚だけの時にだけ、いつでも出せます。その出札の得点が<strong>2倍</strong>になり、そのまま上がりになります。</td></tr>",
+"</table>",
+"<h2>得点と役（コンボ）</h2>",
+"<p>カードを出すと、<strong>そのカードの数字（特殊ルーンは点数）がそのまま基本点</strong>になります。さらに、場に並んだ直近の並びで役が成立すると、その出札の得点に倍率がかかります。</p>",
+"<table>",
+"<tr><th>役</th><th>条件</th><th>倍率</th></tr>",
+"<tr><td>ストレート</td><td>同じ属性で数字が3枚連続する（例：タリ3→タリ4→タリ5。逆向きも可）</td><td>×2</td></tr>",
+"<tr><td>トリプル</td><td>同じ数字が3枚並ぶ（属性は問わない）</td><td>×3</td></tr>",
+"<tr><td>ロングチェーン</td><td>同じ属性が4枚以上連続する</td><td>×2</td></tr>",
+"</table>",
+"<ul>",
+"<li>役が重なった場合は、<strong>一番大きい倍率だけ</strong>が適用されます（例：ストレートとロングチェーンが同時成立しても×2のまま。トリプル成立なら×3）。</li>",
+"<li>倍率がかかるのは、その役を完成させた出札の得点だけです。</li>",
+"<li>得点の内訳（基本点 → 役 → 倍率 → 合計）は、そのつど画面のログに「🧮 得点内訳」として表示されます。</li>",
+"<li>例：ルア5を出してストレート成立 → 基本5点 ×2 ＝ 10点。同じ数字を3枚目で出してトリプル成立 → 基本点 ×3。</li>",
+"</ul>",
+"<h2>出せるカードが無い時</h2>",
+"<ul>",
+"<li>出せるカードが無い場合は、<strong>山札から1枚引いてターン終了</strong>です。</li>",
+"<li>出せるカードがあっても、あえて出さずに引くことを選ぶこともできます（温存の読みが大事です）。</li>",
+"<li>山札が尽きた後は、引く代わりに「パス」になります。</li>",
+"</ul>",
+"<h2>ラウンドの終了と得点計算</h2>",
+"<ul>",
+"<li>どちらかが手札を全て出し切ると、その人の<strong>上がり</strong>でラウンド終了。上がった人に<strong>ボーナス+15点</strong>。</li>",
+"<li>または、山札が尽きた状態で<strong>両者が連続して引いた（パスした）</strong>場合もラウンド終了です。この場合は上がりボーナスはありません。</li>",
+"<li>ラウンド終了時、<strong>負けた側は手札に残ったカードの数字（特殊ルーンは点数）の合計分だけマイナス</strong>されます。山札切れで終わった場合は、両者とも自分の残り手札の合計分がマイナスです。</li>",
+"<li>シュラッテ・ヒートンで上がると、その出札の得点が2倍になります（上がりボーナス+15点も通常通り入ります）。</li>",
+"</ul>",
+"<h2>勝敗</h2>",
+"<p>全3ラウンドを行い、<strong>3ラウンドの合計点が高い方の勝利</strong>です。同点の場合は引き分けです。</p>",
+"<h2>BOTについて</h2>",
+"<p>BOTは、出せるカードの中で最も得点が高いものを選び、役が付くカードを優先します。特殊ルーンは温存気味に使い、通常カードで出せる間はめったに切りません。</p>",
+"<h2>オンライン対戦について</h2>",
+"<ul>",
+"<li>ホストが「部屋を作る」と4文字の部屋コードが表示されます。ゲストはそのコードを入力して接続します。</li>",
+"<li>配布はホストが山札のシード（乱数の種）を送り、両方の端末で同じシャッフルを再現する方式です。出されたカードと引く操作だけを通信して同期します。</li>",
+"<li>通信が一瞬ゆらいでも切断にはなりません。本当に接続が閉じた時だけ切断として扱います。重要な通信は相手の受領確認が来るまで自動で再送され、待ち画面の「🔁 再送信」ボタンでも手動で再送できます。</li>",
+"<li>2人のバージョンが違うと警告が出ます。その時は2人ともリンクを開き直してください。</li>",
+"</ul>"
+].join("\n");
+
+/* ================= wiring ================= */
+function init(){
+  $("rules-body").innerHTML = RULES_HTML;
+
+  $("btn-bot").addEventListener("click", function(){
+    mySeat = 0;
+    startMatch("bot", (Math.random() * 1e9) >>> 0);
+  });
+  $("btn-online").addEventListener("click", function(){ showScreen("scr-online"); });
+  $("btn-online-back").addEventListener("click", function(){ netReset(); showScreen("scr-menu"); });
+  $("btn-rules").addEventListener("click", function(){ showScreen("scr-rules"); });
+  $("btn-rules-back").addEventListener("click", function(){ showScreen("scr-menu"); });
+
+  $("btn-host").addEventListener("click", hostRoom);
+  $("btn-join").addEventListener("click", joinRoom);
+  $("btn-start").addEventListener("click", function(){
+    if (!net.conn || !net.conn.open) return;
+    var seed = (Math.random() * 1e9) >>> 0;
+    mySeat = 0;
+    netSend({ t:"start", seed: seed });
+    net.started = true;
+    startMatch("online", seed);
+  });
+  $("btn-resend1").addEventListener("click", resendUnacked);
+  $("btn-resend2").addEventListener("click", function(){
+    resendUnacked();
+    if (!net.started) netSend({ t:"wantStart" });
+  });
+  $("btn-resend3").addEventListener("click", resendUnacked);
+
+  $("btn-play").addEventListener("click", function(){
+    if (!G || !selectedId) return;
+    var card = findMyCard(selectedId);
+    if (!card || !canPlay(card, mySeat)) return;
+    var needs = pickerNeeds(card);
+    if (needs){
+      openPicker(card, needs, function(choice){ myPlay(card, choice); });
+    } else {
+      myPlay(card, {});
+    }
+  });
+  $("picker-ok").addEventListener("click", function(){
+    if (!pickerState) return;
+    var choice = { attr: pickerState.attr || pickerState.needs.fixedAttr, num: pickerState.num || pickerState.needs.fixedNum };
+    var cb = pickerState.onDone;
+    closePicker();
+    cb(choice);
+  });
+  $("picker-cancel").addEventListener("click", closePicker);
+  $("btn-draw").addEventListener("click", myDraw);
+  $("btn-quit").addEventListener("click", function(){
+    if (G && G.mode === "online") netSend({ t:"bye" });
+    quitToMenu();
+  });
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
