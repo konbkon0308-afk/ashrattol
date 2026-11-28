@@ -118,6 +118,19 @@
       }
       .round-cell .deck-n{ font-size:12px; color:var(--ink-dim); font-weight:600; }
       .opp-area{ margin-top:12px; }
+      .opp-breakdown{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+      .bd-chip{
+        font-size:12.5px; font-weight:700; padding:3px 10px; border-radius:20px;
+        border:1.5px solid var(--line); background:var(--panel); white-space:nowrap;
+      }
+      .bd-chip b{ font-weight:900; }
+      .bd-chip.zero{ opacity:.45; }
+      .bd-chip.sp{ background:var(--panel2); }
+      .reach-banner{
+        margin-top:10px; padding:9px 12px; border-radius:10px; line-height:1.6;
+        background:var(--panel2); border:2px solid var(--bad); color:var(--bad);
+        font-weight:800; font-size:14.5px;
+      }
       .area-label{ font-size:12.5px; font-weight:700; color:var(--ink-dim); margin-bottom:5px; }
       .backs{ display:flex; gap:3px; flex-wrap:wrap; }
       .back{
@@ -259,7 +272,7 @@
           <div class="rune-row">ᚨ ᛋ ᚺ ᚱ ᚨ ᛏ ᛏ ᛖ ᛚ</div>
           <h1 class="game-title">ASHRATTöL</h1>
           <p class="subtitle">アシュラッテル ― ルーンを繋いでコンボを組む、頭脳派カードバトル</p>
-          <div><span class="version-banner">バージョン 3</span></div>
+          <div><span class="version-banner">バージョン 4</span></div>
         </div>
         <div class="menu-btns">
           <button class="big-btn primary" id="btn-bot">🤖　BOTと対戦（すぐ遊べる）</button>
@@ -281,6 +294,7 @@
           場のルーンに「同じ属性／同じ数字／数字が±1」のカードを繋いでいく2人対戦ゲーム。
           繋ぎ方で役（ラッテル／トゥロン／シュラッテル／アシュラッテル／トゥロンタラ／バブル／トゥルリネット／レイヴ／デルテス／デルタイグマ／イグマス／シュロッテルズ／バブルレイヴズ）が付き、得点が跳ね上がる。
           特殊ルーンの使いどころと、どのカードを温存するかの読みが勝負を決める。選んだラウンド数の合計点で勝敗。
+          さらに「読みとブロック」要素として、相手の手札の属性内訳とリーチ警告が見え、相手を出せなくして引かせるとブロックボーナス+5点が入る。
         </p>
       </section>
 
@@ -348,7 +362,10 @@
         <div class="opp-area">
           <div class="area-label" id="opp-label">相手の手札</div>
           <div class="backs" id="opp-backs"></div>
+          <div class="opp-breakdown" id="opp-breakdown"></div>
         </div>
+
+        <div class="reach-banner hidden" id="reach-banner"></div>
 
         <div class="field-area">
           <div class="area-label">場のチェーン（右端がいまのトップ）</div>
@@ -373,6 +390,11 @@
         </div>
 
         <div class="btn-row">
+          <button class="btn" id="btn-roles">🎴 役一覧</button>
+          <button class="btn" id="btn-rules-ingame">📖 ルール</button>
+        </div>
+
+        <div class="btn-row">
           <button class="btn" id="btn-quit">対戦をやめてメニューへ</button>
           <button class="btn hidden" id="btn-resend3">🔁 再送信</button>
         </div>
@@ -390,6 +412,17 @@
 
     <!-- toast (お知らせ専用。結果モーダルとは別枠なのでボタンを消さない) -->
     <div class="toast hidden" id="toast"></div>
+
+    <!-- info overlay (役一覧 / ルール) : 対戦中でも試合を離れずに開閉できる -->
+    <div class="modal-veil hidden" id="info-veil" style="z-index:65;">
+      <div class="modal">
+        <h2 id="info-title"></h2>
+        <div class="rules-body" id="info-body"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="info-close">閉じる（試合に戻る）</button>
+        </div>
+      </div>
+    </div>
 
     <!-- picker modal -->
     <div class="modal-veil hidden" id="picker-veil">
@@ -423,8 +456,8 @@
 <script>
 "use strict";
 /* ================= data ================= */
-var VERSION = 3;
-var VER_STR = "ashrattol-v3";
+var VERSION = 4;
+var VER_STR = "ashrattol-v4";
 var ATTRS = {
   tari: { name:"タリ", icon:"🌿", rune:"ᚹ", color:"#3f9e63" },
   nobe: { name:"ノベ", icon:"💧", rune:"ᛚ", color:"#3a7bd5" },
@@ -442,6 +475,7 @@ var SPECIALS = {
 };
 var DEFAULT_ROUNDS = 3;
 var WIN_BONUS = 15;
+var BLOCK_BONUS = 5;
 var settings = { rounds: DEFAULT_ROUNDS };
 
 function buildDeck(){
@@ -535,6 +569,7 @@ function startRound(){
   var starter = deck[14];
   G.pile = deck.slice(15);
   G.stack = [ resolveEntry(starter, 0, null) ];
+  G.stack[0].seat = -1;   // ラウンド開始時の初期トップは誰のものでもない（ブロック対象外）
   G.roundPts = [0,0];
   G.passes = 0;
   G.grandFinisher = null;
@@ -799,10 +834,21 @@ function doDraw(seat){
   if (!G || G.roundOver || G.turn !== seat) return false;
   var who = seatName(seat);
   if (G.pile.length > 0){
+    /* ブロック判定：引く側に「出せるカードが本当に1枚も無い」時だけ、
+       その場のトップを置いたプレイヤー（初期トップ・自分自身は除く）に+5点。
+       出せるカードがあるのに自発的に引いた場合は発生しない。 */
+    var hasPlayable = G.hands[seat].some(function(c){ return canPlay(c, seat); });
+    var topNow = topEntry();
+    var blocker = (!hasPlayable && topNow.seat != null && topNow.seat >= 0 && topNow.seat !== seat) ? topNow.seat : -1;
     var c = G.pile.pop();
     G.hands[seat].push(c);
     G.passes = 0;
     glog(who + "：山札から1枚引いてターンを終えた。（残り山札 " + G.pile.length + "枚）");
+    if (blocker >= 0){
+      G.roundPts[blocker] += BLOCK_BONUS;
+      glog("🧱 ブロック！ " + who + " は出せるカードが無くて引いた。トップを置いた " + seatName(blocker) + " にボーナス。", true);
+      glog("🧮 得点内訳：ブロック +" + BLOCK_BONUS + " → " + seatName(blocker) + " に " + BLOCK_BONUS + "点", true);
+    }
   } else {
     G.passes++;
     glog(who + "：山札が尽きているのでパス。（連続パス " + G.passes + "）");
@@ -967,6 +1013,8 @@ function renderGame(){
 
   $("opp-label").textContent = (G.mode === "bot" ? "BOT" : "相手") + "の手札（" + G.hands[opp].length + "枚）";
   $("opp-backs").innerHTML = G.hands[opp].map(function(){ return "<div class=\"back\">ᚨ</div>"; }).join("");
+  renderBreakdown(opp);
+  renderReach(opp);
 
   var tail = G.stack.slice(-7);
   $("stack-row").innerHTML = tail.map(function(e, i){
@@ -1022,6 +1070,83 @@ function renderScoreStrip(){
     html += "<span class=\"hist-chip\">R" + h.round + " <b>" + netMe + "</b> - " + netOpp + "</span>";
   });
   el.innerHTML = html;
+}
+/* ================= 読みとブロック =================
+   両端末とも同じシードから全状態を再現しているため、相手の手札内訳と
+   リーチ判定は、出札・ドローのたびに renderGame 経由で自動的に同期される。
+   表示するのは属性ごとの枚数と役名だけで、具体的なカードは見せない。 */
+function handBreakdown(seat){
+  var counts = { tari:0, nobe:0, rua:0, sea:0, sp:0 };
+  G.hands[seat].forEach(function(c){
+    if (c.kind === "rune") counts[c.attr]++;
+    else counts.sp++;
+  });
+  return counts;
+}
+function renderBreakdown(opp){
+  var el = $("opp-breakdown");
+  if (!el || !G) return;
+  var counts = handBreakdown(opp);
+  var html = "";
+  ATTR_KEYS.forEach(function(k){
+    html += "<span class=\"bd-chip" + (counts[k] === 0 ? " zero" : "") + "\">" +
+      ATTRS[k].icon + " " + ATTRS[k].name + " <b>" + counts[k] + "</b></span>";
+  });
+  html += "<span class=\"bd-chip sp" + (counts.sp === 0 ? " zero" : "") + "\">特殊 <b>" + counts.sp + "</b></span>";
+  el.innerHTML = html;
+}
+/* そのカードを今出したら成立する一番大きい役（宣言が必要な特殊は全宣言を試す）。
+   役が付かない場合は null。タニー（場に置かない）とケートン（流れを切る）は役対象外。 */
+function bestRoleIfPlay(seat, card){
+  if (card.kind === "special"){
+    if (card.sp === "tani" || card.sp === "keton") return null;
+    if (card.sp === "heaton") return { mult:2, name:"グランダシュラッテル" }; // 出せるのは最後の1枚の時だけ
+  }
+  var needs = pickerNeeds(card);
+  var best = null;
+  function consider(choice){
+    var entry = resolveEntry(card, seat, choice || {});
+    var r = roleFor(G.stack.concat([entry]));
+    if (r.mult > 1 && (!best || r.mult > best.mult)) best = r;
+  }
+  if (!needs){ consider({}); return best; }
+  var attrs = needs.attr ? ATTR_KEYS : [needs.fixedAttr];
+  var nums = needs.num ? [1,2,3,4,5,6,7] : [needs.fixedNum];
+  attrs.forEach(function(a){
+    nums.forEach(function(n){ consider({ attr:a, num:n }); });
+  });
+  return best;
+}
+/* 相手が「あと手札の1枚を出せば役が成立する」状態かどうか。役名だけを返す。 */
+function reachRoleFor(seat){
+  var hand = G.hands[seat];
+  var best = null;
+  for (var i = 0; i < hand.length; i++){
+    if (!canPlay(hand[i], seat)) continue;
+    var r = bestRoleIfPlay(seat, hand[i]);
+    if (r && (!best || r.mult > best.mult)) best = r;
+  }
+  return best;
+}
+function renderReach(opp){
+  var el = $("reach-banner");
+  if (!el || !G) return;
+  if (G.roundOver){ el.classList.add("hidden"); el.textContent = ""; return; }
+  var oppName = (G.mode === "bot" ? "BOT" : "相手");
+  var msgs = [];
+  if (G.hands[opp].length === 1) msgs.push(oppName + "の手札はあと1枚！");
+  var reach = reachRoleFor(opp);
+  if (reach) msgs.push(oppName + "が「" + reach.name + "」まであと1枚！");
+  if (msgs.length === 0){ el.classList.add("hidden"); el.textContent = ""; return; }
+  el.textContent = "⚠ リーチ：" + msgs.join("　");
+  el.classList.remove("hidden");
+}
+/* このカード（宣言つき）を出すと、相手プレイヤーが出せるカードを失うか */
+function wouldBlock(seat, card, choice){
+  G.stack.push(resolveEntry(card, seat, choice || {}));
+  var stuck = !G.hands[0].some(function(c){ return canPlay(c, 0); });
+  G.stack.pop();
+  return stuck;
 }
 function currentChainInfo(){
   var n = G.stack.length, run = 0, attr = null;
@@ -1214,6 +1339,10 @@ function botAct(){
     if (!canPlay(card, seat)) return;
     if (card.kind === "rune"){
       var pts = card.num * roleMultIf(card, {});
+      /* 読みとブロック：相手（プレイヤー）が出せるカードを無くす置き方と、
+         ±1の逃げ道が少ない端の数字（1と7）を軽く優先してブロックを狙う */
+      if (wouldBlock(seat, card, {})) pts += BLOCK_BONUS + 1;
+      if (card.num === 1 || card.num === 7) pts += 1;
       if (!normalBest || pts > normalBest.pts) normalBest = { card: card, choice: {}, pts: pts };
     } else {
       if (card.sp === "tani"){
@@ -1545,8 +1674,15 @@ var RULES_HTML = [
 "</ul>",
 "<h2>勝敗</h2>",
 "<p>メニューで設定したラウンド数（1／3／5／7ラウンド、初期設定3）を行い、<strong>全ラウンドの合計点が高い方の勝利</strong>です。同点の場合は引き分けです。オンライン対戦ではホストの設定が使われます。対戦中は画面上部の帯に「全○ラウンド制・残り○・どちらが何点リードか」と、終わったラウンドのスコアが常に表示されます。最終結果の画面ではラウンド別のスコアも確認できます。</p>",
+"<h2>読みとブロック</h2>",
+"<p>相手の狙いを読んで邪魔をすること自体が得点になる仕組みです。「自分のコンボを組む」だけでなく、「相手のコンボを潰す」ことがもう1つの軸になります。</p>",
+"<ul>",
+"<li><strong>相手の手札の属性内訳</strong>：対戦中、相手の手札は属性ごとの枚数だけが常に表示されます（例：タリ3／ノベ1／ルア0／セア2、特殊ルーンは「特殊○枚」）。数字までは分かりません。「相手はルアを持っていないから、ルアで繋げば止まる」「セアを溜めているから、セアの大きな役を狙っているかも」といった推測の材料にしてください。オンライン対戦でも、出札・ドローのたびに両方の端末で内訳が同期されます。</li>",
+"<li><strong>リーチ表示</strong>：相手が「今の場の並びに対して、自分の手札のあと1枚を出せば役が成立する」状態になると、画面に「⚠ リーチ：相手が『ラッテル』まであと1枚！」のように役名付きの警告が出ます。表示されるのは役名とリーチであることだけで、相手の具体的なカードは分かりません。警告を見たら、場の属性や数字をずらして役を回避できます。相手の手札が残り1枚になった時も警告が出ます。</li>",
+"<li><strong>ブロックボーナス +5点</strong>：相手が「出せるカードが本当に1枚も無くて」山札から引くことになった場合、その場のトップカードを置いたプレイヤーに<strong>ブロックボーナス+5点</strong>が入ります（得点内訳のログに「ブロック +5」と表示されます）。相手が出せるカードがあるのに自発的に引いた場合と、ラウンド開始時の初期トップカードでは発生しません。相手が持っていない属性や、±1の逃げ道が少ない端の数字（1と7）を置くとブロックしやすくなります。</li>",
+"</ul>",
 "<h2>BOTについて</h2>",
-"<p>BOTは、出せるカードの中で最も得点が高いものを選び、役が付くカードを優先します。ラッテルやシュラッテルだけでなく、トゥロンタラ、バブル、トゥルリネット、レイヴ、デルテス、デルタイグマ、イグマス、シュロッテルズ、バブルレイヴズなど全ての役で倍率が付くカードを、得点計算に入れて狙います。特殊ルーンは温存気味に使い、通常カードで出せる間はめったに切りません。</p>",
+"<p>BOTは、出せるカードの中で最も得点が高いものを選び、役が付くカードを優先します。ラッテルやシュラッテルだけでなく、トゥロンタラ、バブル、トゥルリネット、レイヴ、デルテス、デルタイグマ、イグマス、シュロッテルズ、バブルレイヴズなど全ての役で倍率が付くカードを、得点計算に入れて狙います。特殊ルーンは温存気味に使い、通常カードで出せる間はめったに切りません。さらに、あなたが出せるカードを無くすような置き方や端の数字（1と7）を少し優先して、ブロックボーナスも狙ってきます。</p>",
 "<h2>オンライン対戦について</h2>",
 "<ul>",
 "<li>ホストが「部屋を作る」と4文字の部屋コードが表示されます。ゲストはそのコードを入力して接続します。</li>",
@@ -1555,6 +1691,44 @@ var RULES_HTML = [
 "<li>2人のバージョンが違うと警告が出ます。その時は2人ともリンクを開き直してください。</li>",
 "</ul>"
 ].join("\n");
+
+/* ================= 対戦中オーバーレイ（役一覧 / ルール） =================
+   試合の状態には一切触れない表示専用オーバーレイ。オンライン対戦中でも
+   開閉が同期に影響しない（タイマーは無いので、開いている間は相手に待ってもらう形）。 */
+var ROLE_LIST = [
+  ["アシュラッテル", "同じ属性で数字が5枚連続する", "×4"],
+  ["トゥロン", "同じ数字が3枚並ぶ", "×3"],
+  ["トゥルリネット", "同じ属性で数字が4枚連続する", "×3"],
+  ["レイヴ", "属性が3種すべてバラバラで、数字が3枚連続する", "×3"],
+  ["バブルレイヴズ", "同じ属性・同じ数字のペアが2組連続で並ぶ", "×3"],
+  ["イグマス", "数字が5枚すべてバラバラに並ぶ", "×3"],
+  ["ラッテル", "同じ属性で数字が3枚連続する", "×2"],
+  ["シュラッテル", "同じ属性が4枚以上連続する（数字は問わない）", "×2"],
+  ["シュロッテルズ", "同じ属性が3枚連続する（数字は問わない）", "×2"],
+  ["トゥロンタラ", "属性はバラバラ（全部同じ属性ではない）で、数字が3枚連続する", "×2"],
+  ["バブル", "同じ属性・同じ数字のペアが2枚並ぶ", "×2"],
+  ["デルテス", "同じ数字2枚と、その数字の±1が1枚並ぶ（並び順は問わない）", "×2"],
+  ["デルタイグマ", "数字3枚がすべて奇数、またはすべて偶数になる", "×2"],
+  ["グランダシュラッテル", "シュラッテ・ヒートンを手札最後の1枚で出して上がるフィニッシュ", "出札×2"]
+];
+function openInfo(kind){
+  if (kind === "roles"){
+    $("info-title").textContent = "役一覧";
+    var html = "<table><tr><th>役</th><th>条件</th><th>倍率</th></tr>";
+    ROLE_LIST.forEach(function(r){
+      html += "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>";
+    });
+    html += "</table>" +
+      "<p>役が重なった場合は、一番大きい倍率だけが適用されます。倍率がかかるのは、その役を完成させた出札の得点だけです。</p>" +
+      "<p>このほか、相手が出せるカードを無くして引かせると<strong>ブロックボーナス+5点</strong>が入ります（「読みとブロック」の項目参照）。</p>";
+    $("info-body").innerHTML = html;
+  } else {
+    $("info-title").textContent = "ルール";
+    $("info-body").innerHTML = RULES_HTML;
+  }
+  $("info-veil").classList.remove("hidden");
+}
+function closeInfo(){ $("info-veil").classList.add("hidden"); }
 
 /* ================= wiring ================= */
 function init(){
@@ -1623,6 +1797,9 @@ function init(){
   });
   $("picker-cancel").addEventListener("click", closePicker);
   $("btn-draw").addEventListener("click", myDraw);
+  $("btn-roles").addEventListener("click", function(){ openInfo("roles"); });
+  $("btn-rules-ingame").addEventListener("click", function(){ openInfo("rules"); });
+  $("info-close").addEventListener("click", closeInfo);
   $("btn-quit").addEventListener("click", function(){
     if (G && G.mode === "online") netSend({ t:"bye" });
     quitToMenu();
