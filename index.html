@@ -13,16 +13,16 @@
     <title>ASHRATTöL</title>
     <style>
       :root{
-        --bg:#e9e4d8; --panel:#f7f3ea; --panel2:#efe9db; --ink:#23201a; --ink-dim:#6b6455;
-        --line:#cfc6b2; --accent:#b07d1e; --accent-ink:#7a5410; --good:#2e7d4f; --bad:#b3372a;
-        --shadow:0 2px 8px rgba(60,50,20,.18);
-        --tari:#3f9e63; --nobe:#3a7bd5; --rua:#e4572e; --sea:#c79a12;
+        --bg:#fdf1dc; --panel:#fffaf1; --panel2:#fdeeda; --ink:#3b2415; --ink-dim:#8a6a4f;
+        --line:#eccfa3; --accent:#ef6351; --accent-ink:#c2432a; --good:#0e9594; --bad:#d63a2f;
+        --gold:#f6a609; --shadow:0 2px 8px rgba(120,70,20,.18);
+        --tari:#43a047; --nobe:#1b9aaa; --rua:#e85d3d; --sea:#dd9500;
       }
       @media (prefers-color-scheme: dark){
         :root{
-          --bg:#14161d; --panel:#1e212b; --panel2:#262a36; --ink:#ece7da; --ink-dim:#a49d8c;
-          --line:#3a3f4f; --accent:#d9a83f; --accent-ink:#eec25e; --good:#4cb877; --bad:#e0685a;
-          --shadow:0 2px 10px rgba(0,0,0,.5);
+          --bg:#221610; --panel:#2f1f16; --panel2:#3a281b; --ink:#f7ead9; --ink-dim:#c8a888;
+          --line:#5a4030; --accent:#ff7a5c; --accent-ink:#ffa07a; --good:#2bb3a3; --bad:#ff7a68;
+          --gold:#f6a609; --shadow:0 2px 10px rgba(0,0,0,.5);
         }
       }
       *{ box-sizing:border-box; }
@@ -47,8 +47,12 @@
       .subtitle{ margin:0; color:var(--ink-dim); font-size:14px; }
       .version-banner{
         display:inline-block; margin-top:16px; padding:8px 26px;
-        background:var(--accent); color:#fff8ea; font-weight:800; font-size:22px;
+        background:var(--gold); color:#3b2415; font-weight:800; font-size:22px;
         border-radius:6px; letter-spacing:.12em; box-shadow:var(--shadow);
+      }
+      .fiesta{
+        height:10px; border-radius:6px; margin:20px auto 0; max-width:430px;
+        background:repeating-linear-gradient(90deg,#0e9594 0 34px,#ef6351 34px 68px,#f6a609 68px 102px,#e56399 102px 136px,#7fb069 136px 170px);
       }
       .menu-btns{ display:flex; flex-direction:column; gap:12px; margin:26px 4px 0; }
       .big-btn{
@@ -186,9 +190,36 @@
       .card .c-pts{ position:absolute; top:-7px; left:-5px; background:var(--panel2); border:1.5px solid var(--line); border-radius:10px; font-size:10px; font-weight:800; padding:0 5px; }
       .card.special{ background:var(--panel2); }
       .card.special .c-num{ font-size:15px; }
-      .card.playable{ outline:3px solid var(--good); outline-offset:1px; }
-      .card.selected{ transform:translateY(-8px); outline:3px solid var(--accent); outline-offset:1px; }
-      .card.dim{ opacity:.55; }
+      .card.playable{
+        outline:3px solid var(--good); outline-offset:1px; transform:translateY(-7px);
+        box-shadow:0 8px 18px rgba(14,149,148,.5), var(--shadow);
+      }
+      .card.selected{ transform:translateY(-12px); outline:3px solid var(--accent); outline-offset:1px; }
+      .card.dim{ opacity:.48; filter:grayscale(.6); }
+      .rec-badge{
+        position:absolute; top:-10px; right:-8px; z-index:2;
+        background:var(--gold); color:#3b2415; font-size:10.5px; font-weight:900;
+        padding:2px 8px; border-radius:12px; box-shadow:var(--shadow); white-space:nowrap;
+      }
+
+      /* ---------- つながる条件チップ ---------- */
+      .cond-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+      .cond-chip{
+        font-size:13.5px; font-weight:800; padding:4px 12px; border-radius:20px;
+        background:var(--panel2); border:1.5px solid var(--line); color:var(--ink); white-space:nowrap;
+      }
+      .cond-chip.attr{ color:#fff; border-color:transparent; }
+      .cond-chip.free{ background:var(--gold); color:#3b2415; border-color:transparent; }
+
+      /* ---------- チュートリアルの吹き出し ---------- */
+      .tut-bubble{
+        margin-top:12px; background:var(--panel); border:2.5px solid var(--accent);
+        border-radius:14px; padding:14px 16px; box-shadow:var(--shadow);
+      }
+      .tut-title{ font-weight:900; color:var(--accent-ink); font-size:15.5px; margin-bottom:4px; }
+      .tut-text{ font-size:15px; line-height:1.8; white-space:pre-line; }
+      .tut-btns{ display:flex; gap:10px; margin-top:12px; }
+      .tut-btns .btn{ padding:10px 18px; }
       .action-bar{
         margin-top:14px; background:var(--panel); border:1.5px solid var(--line); border-radius:12px;
         padding:12px; box-shadow:var(--shadow);
@@ -272,10 +303,12 @@
           <div class="rune-row">ᚨ ᛋ ᚺ ᚱ ᚨ ᛏ ᛏ ᛖ ᛚ</div>
           <h1 class="game-title">ASHRATTöL</h1>
           <p class="subtitle">アシュラッテル ― ルーンを繋いでコンボを組む、頭脳派カードバトル</p>
-          <div><span class="version-banner">バージョン 4</span></div>
+          <div><span class="version-banner">バージョン 5</span></div>
+          <div class="fiesta" aria-hidden="true"></div>
         </div>
         <div class="menu-btns">
           <button class="big-btn primary" id="btn-bot">🤖　BOTと対戦（すぐ遊べる）</button>
+          <button class="big-btn" id="btn-tutorial">🎓　チュートリアル（まず練習したい人向け）</button>
           <button class="big-btn" id="btn-online">🌐　オンライン対戦（部屋コードで接続）</button>
           <button class="big-btn" id="btn-rules">📖　あそびかた（ルール説明）</button>
         </div>
@@ -292,9 +325,10 @@
         </div>
         <p class="menu-note">
           場のルーンに「同じ属性／同じ数字／数字が±1」のカードを繋いでいく2人対戦ゲーム。
-          繋ぎ方で役（ラッテル／トゥロン／シュラッテル／アシュラッテル／トゥロンタラ／バブル／トゥルリネット／レイヴ／デルテス／デルタイグマ／イグマス／シュロッテルズ／バブルレイヴズ）が付き、得点が跳ね上がる。
-          特殊ルーンの使いどころと、どのカードを温存するかの読みが勝負を決める。選んだラウンド数の合計点で勝敗。
-          さらに「読みとブロック」要素として、相手の手札の属性内訳とリーチ警告が見え、相手を出せなくして引かせるとブロックボーナス+5点が入る。
+          役は3つだけ：ラッテル（同じ属性で数字3連続、×2）／トゥロン（同じ数字3枚、×3）／アシュラッテル（同じ属性で数字5連続、×4）。
+          特殊ルーンも3種だけ：トロントコッパー（ワイルド）／タニー（2枚引く）／シュラッテ・ヒートン（フィニッシュ専用）。
+          出せるカードは光って浮き上がるから、初めてでも迷わない。相手の手札の属性内訳とリーチ警告を見て、相手を出せなくして引かせるとブロックボーナス+5点。選んだラウンド数の合計点で勝敗。
+          初めての人はまず「🎓 チュートリアル」からどうぞ。
         </p>
       </section>
 
@@ -348,7 +382,7 @@
           </div>
           <div class="round-cell">
             <div id="round-label">第1ラウンド</div>
-            <div class="deck-n" id="deck-label">山札 52</div>
+            <div class="deck-n" id="deck-label">山札 46</div>
           </div>
           <div class="score-cell" id="cell-opp">
             <div class="who" id="who-opp">相手</div>
@@ -371,14 +405,24 @@
           <div class="area-label">場のチェーン（右端がいまのトップ）</div>
           <div class="stack-row" id="stack-row"></div>
           <div class="top-info" id="top-info"></div>
+          <div class="cond-chips" id="cond-chips"></div>
         </div>
 
         <div class="turn-banner" id="turn-banner">―</div>
 
+        <div class="tut-bubble hidden" id="tut-bubble">
+          <div class="tut-title" id="tut-title"></div>
+          <div class="tut-text" id="tut-text"></div>
+          <div class="tut-btns">
+            <button class="btn primary" id="tut-next">次へ →</button>
+            <button class="btn" id="tut-quit">チュートリアルをやめる</button>
+          </div>
+        </div>
+
         <ul class="gamelog" id="gamelog"></ul>
 
         <div class="my-area">
-          <div class="area-label">あなたの手札（出せるカードは緑の枠）</div>
+          <div class="area-label">あなたの手札（光って浮いているカードが出せるよ）</div>
           <div class="my-hand" id="my-hand"></div>
           <div class="action-bar">
             <div class="sel-info" id="sel-info">カードをタップして選んでください。</div>
@@ -456,20 +500,17 @@
 <script>
 "use strict";
 /* ================= data ================= */
-var VERSION = 4;
-var VER_STR = "ashrattol-v4";
+var VERSION = 5;
+var VER_STR = "ashrattol-v5";
 var ATTRS = {
-  tari: { name:"タリ", icon:"🌿", rune:"ᚹ", color:"#3f9e63" },
-  nobe: { name:"ノベ", icon:"💧", rune:"ᛚ", color:"#3a7bd5" },
-  rua:  { name:"ルア", icon:"🔥", rune:"ᚦ", color:"#e4572e" },
-  sea:  { name:"セア", icon:"⚡", rune:"ᛋ", color:"#c79a12" }
+  tari: { name:"タリ", icon:"🌿", rune:"ᚹ", color:"#43a047" },
+  nobe: { name:"ノベ", icon:"💧", rune:"ᛚ", color:"#1b9aaa" },
+  rua:  { name:"ルア", icon:"🔥", rune:"ᚦ", color:"#e85d3d" },
+  sea:  { name:"セア", icon:"⚡", rune:"ᛋ", color:"#dd9500" }
 };
 var ATTR_KEYS = ["tari","nobe","rua","sea"];
 var SPECIALS = {
   toronto: { name:"トロントコッパー", pts:5,  copies:2, mark:"ᚨ", desc:"ワイルド。どの属性・数字としても繋げられる。" },
-  eaton:   { name:"イートン",         pts:4,  copies:2, mark:"ᛖ", desc:"属性が合えば、数字は自由に繋げられる。" },
-  suton:   { name:"スートン",         pts:4,  copies:2, mark:"ᛊ", desc:"数字が合えば、属性は自由に繋げられる。" },
-  keton:   { name:"ケートン",         pts:3,  copies:2, mark:"ᚲ", desc:"チェーンを断ち切り、新しい起点として置ける。" },
   tani:    { name:"タニー",           pts:2,  copies:2, mark:"ᛏ", desc:"出すと山札から2枚引く補助ルーン。場には置かない。" },
   heaton:  { name:"シュラッテ・ヒートン", pts:10, copies:1, mark:"ᚺ", desc:"手札がこれ1枚だけの時に出せるフィニッシュ専用。出札の得点2倍で上がる（役名：グランダシュラッテル）。" }
 };
@@ -538,6 +579,8 @@ var mySeat = 0;
 var selectedId = null;
 var botTimer = null;
 var roundOverTimer = null;
+/* チュートリアル（配札・BOTの手が固定の練習モード）の状態 */
+var TUT = { active:false, step:0, script:[] };
 
 function newGameState(mode, baseSeed, roundsTotal){
   return {
@@ -591,9 +634,6 @@ function resolveEntry(card, seat, choice){
   var dAttr = ch.attr || "tari", dNum = ch.num || 4;
   switch (card.sp){
     case "toronto": return { card:card, attr:dAttr, num:dNum, free:false, seat:seat };
-    case "eaton":   return { card:card, attr:dAttr, num:dNum, free:false, seat:seat };
-    case "suton":   return { card:card, attr:dAttr, num:dNum, free:false, seat:seat };
-    case "keton":   return { card:card, attr:null, num:null, free:true, seat:seat };
     case "heaton":  return { card:card, attr:null, num:null, free:true, seat:seat };
   }
   return { card:card, attr:null, num:null, free:true, seat:seat };
@@ -606,7 +646,7 @@ function canPlay(card, seat){
   var hand = G.hands[seat];
   if (card.kind === "special"){
     if (card.sp === "heaton") return hand.length === 1;
-    return true; // toronto / eaton / suton / keton / tani are always playable
+    return true; // toronto / tani are always playable
   }
   var top = topEntry();
   if (top.free) return true;
@@ -615,25 +655,16 @@ function canPlay(card, seat){
 }
 function unplayableReason(card, seat){
   if (card.kind === "special" && card.sp === "heaton")
-    return "シュラッテ・ヒートンは手札がこの1枚だけの時にしか出せません。";
+    return "シュラッテ・ヒートンは手札がこの1枚だけの時にしか出せない、フィニッシュ専用だよ。";
   var top = topEntry();
   if (top.free) return "";
-  return "トップの「" + entryLabel(top) + "」とは属性・数字・±1のどれも合いません。";
+  return "トップの「" + entryLabel(top) + "」と属性も数字も合わない（±1でもない）から出せないよ。";
 }
 /* What the picker must ask for this special (given the current top). */
 function pickerNeeds(card){
-  var top = topEntry();
   if (card.kind !== "special") return null;
   if (card.sp === "toronto") return { attr:true, num:true };
-  if (card.sp === "eaton"){
-    if (top.free) return { attr:true, num:true };
-    return { attr:false, num:true, fixedAttr: top.attr };
-  }
-  if (card.sp === "suton"){
-    if (top.free) return { attr:true, num:true };
-    return { attr:true, num:false, fixedNum: top.num };
-  }
-  return null; // keton / tani / heaton need no choice
+  return null; // tani / heaton need no choice
 }
 function entryLabel(e){
   if (e.free) return e.card.kind === "special" ? SPECIALS[e.card.sp].name : "起点";
@@ -641,21 +672,11 @@ function entryLabel(e){
 }
 
 /* ================= roles (役) =================
-   役が重なった場合は一番大きい倍率だけを適用する。
-   同倍率の時は優先度が高い役名を表示する。
-   - アシュラッテル ×4 : 同じ属性で数字が5枚連続（最上位の通常役）
+   役は3つだけ。重なった場合は一番大きい倍率だけを適用する。
+   - アシュラッテル ×4 : 同じ属性で数字が5枚連続（最上位）
    - トゥロン       ×3 : 同じ数字3枚
-   - トゥルリネット ×3 : 同じ属性で数字が4枚連続
-   - レイヴ         ×3 : 属性が3種すべてバラバラで数字が3枚連続
-   - バブルレイヴズ ×3 : 同属性・同数字のペアが2組連続で並ぶ
-   - イグマス       ×3 : 数字が5枚すべてバラバラ
-   - シュラッテル   ×2 : 同じ属性が4枚以上連続
    - ラッテル       ×2 : 同じ属性で数字が3枚連続
-   - トゥロンタラ   ×2 : 属性が混ざって数字が3枚連続
-   - バブル         ×2 : 同じ属性・同じ数字のペアが2枚並ぶ
-   - シュロッテルズ ×2 : 同じ属性が3枚連続
-   - デルテス       ×2 : 同じ数字2枚＋その±1が1枚
-   - デルタイグマ   ×2 : 数字3枚がすべて奇数か、すべて偶数 */
+   （このほか、シュラッテ・ヒートンで上がると出札×2＝グランダシュラッテル） */
 function roleFor(stack){
   var n = stack.length;
   function tail(k){ return stack.slice(n - k); }
@@ -675,79 +696,20 @@ function roleFor(stack){
   var candidates = [];
   function add(mult, priority, name){ candidates.push({ mult:mult, priority:priority, name:name }); }
 
-  // バブル：同じ属性・同じ数字が2枚並ぶ
-  if (n >= 2){
-    var t2 = tail(2);
-    if (allReal(t2) && t2[0].attr === t2[1].attr && t2[0].num === t2[1].num){
-      add(2, 40, "バブル");
-    }
-  }
   if (n >= 3){
     var t3 = tail(3);
     if (allReal(t3)){
       if (t3[0].num === t3[1].num && t3[1].num === t3[2].num){
         add(3, 90, "トゥロン");
-      } else if (isSeq(t3)){
-        if (allSameAttr(t3)) add(2, 60, "ラッテル");
-        else add(2, 50, "トゥロンタラ");
-        // レイヴ：属性が3種すべてバラバラで数字3連続
-        if (t3[0].attr !== t3[1].attr && t3[1].attr !== t3[2].attr && t3[0].attr !== t3[2].attr){
-          add(3, 80, "レイヴ");
-        }
-      }
-      // デルテス：同じ数字2枚＋その数字の±1が1枚（並び順は問わない）
-      var dNums = [t3[0].num, t3[1].num, t3[2].num];
-      for (var di = 0; di < 3; di++){
-        var o1 = dNums[(di + 1) % 3], o2 = dNums[(di + 2) % 3];
-        if (o1 === o2 && Math.abs(dNums[di] - o1) === 1){ add(2, 30, "デルテス"); break; }
-      }
-      // デルタイグマ：3枚とも奇数、または3枚とも偶数
-      if (dNums[0] % 2 === dNums[1] % 2 && dNums[1] % 2 === dNums[2] % 2){
-        add(2, 25, "デルタイグマ");
+      } else if (isSeq(t3) && allSameAttr(t3)){
+        add(2, 60, "ラッテル");
       }
     }
   }
-  // バブルレイヴズ：同属性・同数字のペアが2組連続で並ぶ
-  if (n >= 4){
-    var t4 = tail(4);
-    if (allReal(t4) &&
-        t4[0].attr === t4[1].attr && t4[0].num === t4[1].num &&
-        t4[2].attr === t4[3].attr && t4[2].num === t4[3].num){
-      add(3, 75, "バブルレイヴズ");
-    }
-    // トゥルリネット：同じ属性で数字が4枚連続
-    if (allReal(t4) && allSameAttr(t4) && isSeq(t4)){
-      add(3, 85, "トゥルリネット");
-    }
-  }
-  // シュラッテル：同じ属性が4枚以上連続（属性の連続。数字は問わない）
-  // シュロッテルズ：同じ属性が3枚連続
-  if (n >= 3){
-    var run = 0, attr = null;
-    for (var i = n - 1; i >= 0; i--){
-      var e = stack[i];
-      if (e.free) break;
-      if (attr === null){ attr = e.attr; run = 1; }
-      else if (e.attr === attr) run++;
-      else break;
-    }
-    if (run >= 4) add(2, 70, "シュラッテル");
-    else if (run === 3) add(2, 35, "シュロッテルズ");
-  }
-  // アシュラッテル：同じ属性で数字が5枚連続
   if (n >= 5){
     var t5 = tail(5);
     if (allReal(t5) && allSameAttr(t5) && isSeq(t5)){
       add(4, 100, "アシュラッテル");
-    }
-    // イグマス：数字が5枚すべてバラバラ
-    if (allReal(t5)){
-      var seen = {}, distinct = true;
-      for (var q = 0; q < 5; q++){
-        if (seen[t5[q].num]){ distinct = false; break; }
-        seen[t5[q].num] = true;
-      }
-      if (distinct) add(3, 72, "イグマス");
     }
   }
   if (candidates.length === 0) return { mult:1, name:"" };
@@ -757,6 +719,7 @@ function roleFor(stack){
   });
   return { mult: candidates[0].mult, name: candidates[0].name };
 }
+
 var ashTimer = null;
 function celebrateAshrattol(who){
   var el = $("ash-celebration");
@@ -809,10 +772,8 @@ function doPlay(seat, cardId, choice){
   G.roundPts[seat] += pts;
 
   var line = who + "：" + cardLabel(card) + " を出した。";
-  if (card.kind === "special" && (card.sp === "toronto" || card.sp === "eaton" || card.sp === "suton"))
+  if (card.kind === "special" && card.sp === "toronto")
     line += "（" + ATTRS[entry.attr].name + entry.num + " として）";
-  if (card.kind === "special" && card.sp === "keton")
-    line += "チェーンを断ち切った！ 次はどのカードでも出せる。";
   if (finisher)
     line += "グランダシュラッテルでフィニッシュ！";
   var calc = "基本 " + base + "点";
@@ -861,6 +822,7 @@ function afterAction(seat){
   G.turn = 1 - seat;
   if (seat === mySeat) selectedId = null;
   renderGame();
+  tutAfterAction(seat);
   maybeBot();
 }
 function handSum(seat){
@@ -868,6 +830,7 @@ function handSum(seat){
 }
 function endRound(winnerSeat){
   G.roundOver = true;
+  if (TUT.active){ TUT.step = 7; }
   var lines = [];
   lines.push("第" + G.round + "ラウンド終了！");
   var pen = [0,0], bonus = [0,0];
@@ -926,6 +889,7 @@ function advanceRound(){
   maybeBot();
 }
 function rematch(){
+  if (TUT.active){ startTutorial(); return; }
   if (G.mode === "bot"){
     startMatch("bot", (Math.random() * 1e9) >>> 0, G.roundsTotal);
   } else if (net.isHost){
@@ -945,6 +909,7 @@ function quitToMenu(){
   if (ashEl){ ashEl.classList.add("hidden"); ashEl.classList.remove("show"); }
   if (G && G.mode === "online") netSend({ t:"bye" });
   G = null;
+  TUT.active = false; TUT.step = 0; TUT.script = [];
   showScreen("scr-menu");
 }
 
@@ -1033,13 +998,14 @@ function renderGame(){
   var top = topEntry();
   var info = "";
   if (top.free){
-    info = "トップは「" + entryLabel(top) + "」。チェーンは断ち切られていて、次はどのカードでも出せます。";
+    info = "トップは「" + entryLabel(top) + "」。次はどのカードでも出せます。";
   } else {
-    info = "トップは " + ATTRS[top.attr].icon + ATTRS[top.attr].name + top.num + "。出せるのは「同じ属性／同じ数字／数字が±1（" + (top.num-1) + "か" + (top.num+1) + "）」のカードです。";
+    info = "トップは " + ATTRS[top.attr].icon + ATTRS[top.attr].name + top.num + "。下のチップのどれかに合うカードが出せるよ。";
     var role = currentChainInfo();
     if (role) info += " " + role;
   }
   $("top-info").textContent = info;
+  renderCondChips(top);
 
   var banner = $("turn-banner");
   if (G.roundOver){ banner.textContent = "ラウンド終了"; banner.className = "turn-banner"; }
@@ -1049,7 +1015,8 @@ function renderGame(){
   renderHand();
   renderLog();
   $("btn-draw").textContent = G.pile.length > 0 ? "山札から引く" : "パスする";
-  $("btn-draw").disabled = !(G.turn === me && !G.roundOver);
+  $("btn-draw").disabled = !(G.turn === me && !G.roundOver) || tutGuided();
+  renderTut();
   $("btn-resend3").classList.toggle("hidden", G.mode !== "online");
   $("netlog2").classList.toggle("hidden", G.mode !== "online");
 }
@@ -1095,11 +1062,28 @@ function renderBreakdown(opp){
   html += "<span class=\"bd-chip sp" + (counts.sp === 0 ? " zero" : "") + "\">特殊 <b>" + counts.sp + "</b></span>";
   el.innerHTML = html;
 }
+/* トップに対して「つながる条件」をチップで明示する */
+function renderCondChips(top){
+  var el = $("cond-chips");
+  if (!el || !G) return;
+  if (top.free){
+    el.innerHTML = "<span class=\"cond-chip free\">✨ なんでも出せる！</span>";
+    return;
+  }
+  var a = ATTRS[top.attr];
+  var html = "<span class=\"cond-chip attr\" style=\"background:" + a.color + "\">" + a.icon + " " + a.name + "ならOK</span>";
+  html += "<span class=\"cond-chip\">数字" + top.num + "ならOK</span>";
+  var near = [];
+  if (top.num - 1 >= 1) near.push(top.num - 1);
+  if (top.num + 1 <= 7) near.push(top.num + 1);
+  html += "<span class=\"cond-chip\">" + near.join("か") + "ならOK（±1）</span>";
+  el.innerHTML = html;
+}
 /* そのカードを今出したら成立する一番大きい役（宣言が必要な特殊は全宣言を試す）。
-   役が付かない場合は null。タニー（場に置かない）とケートン（流れを切る）は役対象外。 */
+   役が付かない場合は null。タニー（場に置かない）は役対象外。 */
 function bestRoleIfPlay(seat, card){
   if (card.kind === "special"){
-    if (card.sp === "tani" || card.sp === "keton") return null;
+    if (card.sp === "tani") return null;
     if (card.sp === "heaton") return { mult:2, name:"グランダシュラッテル" }; // 出せるのは最後の1枚の時だけ
   }
   var needs = pickerNeeds(card);
@@ -1149,22 +1133,57 @@ function wouldBlock(seat, card, choice){
   return stuck;
 }
 function currentChainInfo(){
-  var n = G.stack.length, run = 0, attr = null;
-  for (var i = n - 1; i >= 0; i--){
-    var e = G.stack[i];
-    if (e.free) break;
-    if (attr === null){ attr = e.attr; run = 1; }
-    else if (e.attr === attr) run++;
-    else break;
+  var n = G.stack.length;
+  if (n >= 2){
+    var a = G.stack[n-2], b = G.stack[n-1];
+    if (!a.free && !b.free){
+      if (a.num === b.num)
+        return "同じ数字が2枚並んでいる。もう1枚同じ数字を出すと「トゥロン」×3！";
+      if (a.attr === b.attr && Math.abs(a.num - b.num) === 1){
+        var next = b.num + (b.num - a.num);
+        if (next >= 1 && next <= 7)
+          return ATTRS[b.attr].name + "が数字つながりで2枚。次に" + ATTRS[b.attr].name + next + "を出すと「ラッテル」×2！";
+      }
+    }
   }
-  if (run >= 3 && attr) return "現在 " + ATTRS[attr].name + " が" + run + "枚連続中（シュラッテル成立中）。";
-  if (run === 2 && attr) return "現在 " + ATTRS[attr].name + " が2枚連続中（3枚でシュロッテルズ×2、4枚でシュラッテル×2）。";
   return "";
+}
+/* そのカードを今出した場合の最大倍率（おすすめ判定用） */
+function bestMultIfPlay(seat, card){
+  if (card.kind === "special"){
+    if (card.sp === "tani") return 1;
+    if (card.sp === "heaton") return 2;
+  }
+  var needs = pickerNeeds(card);
+  var best = 1;
+  function consider(choice){
+    var r = roleFor(G.stack.concat([resolveEntry(card, seat, choice || {})]));
+    if (r.mult > best) best = r.mult;
+  }
+  if (!needs){ consider({}); return best; }
+  var attrs = needs.attr ? ATTR_KEYS : [needs.fixedAttr];
+  var nums = needs.num ? [1,2,3,4,5,6,7] : [needs.fixedNum];
+  attrs.forEach(function(a){
+    nums.forEach(function(nn){ consider({ attr:a, num:nn }); });
+  });
+  return best;
+}
+/* 今いちばん得点が高い出札（おすすめバッジ用）。出せるカードが無ければ null */
+function recommendedCardId(seat){
+  if (!G || G.roundOver || G.turn !== seat) return null;
+  var bestId = null, bestPts = -1;
+  G.hands[seat].forEach(function(card){
+    if (!canPlay(card, seat)) return;
+    var pts = cardPts(card) * bestMultIfPlay(seat, card);
+    if (pts > bestPts){ bestPts = pts; bestId = card.id; }
+  });
+  return bestId;
 }
 function renderHand(){
   var me = mySeat;
   var wrap = $("my-hand");
   var myTurn = G.turn === me && !G.roundOver;
+  var recId = myTurn ? recommendedCardId(me) : null;
   wrap.innerHTML = "";
   G.hands[me].forEach(function(card){
     var b = document.createElement("button");
@@ -1173,7 +1192,7 @@ function renderHand(){
       (playable ? " playable" : "") +
       (selectedId === card.id ? " selected" : "") +
       (!playable ? " dim" : "");
-    b.style.setProperty("--ac", card.kind === "rune" ? ATTRS[card.attr].color : "#8a7a4a");
+    b.style.setProperty("--ac", card.kind === "rune" ? ATTRS[card.attr].color : "#a8763e");
     if (card.kind === "rune"){
       b.innerHTML = "<span class=\"c-pts\">" + card.num + "点</span>" +
         "<span class=\"c-top\">" + ATTRS[card.attr].icon + "<span>" + ATTRS[card.attr].rune + "</span></span>" +
@@ -1186,6 +1205,7 @@ function renderHand(){
         "<span class=\"c-num\">" + sp.mark + "</span>" +
         "<span class=\"c-name\">" + sp.name + "</span>";
     }
+    if (card.id === recId) b.innerHTML += "<span class=\"rec-badge\">おすすめ</span>";
     b.setAttribute("aria-label", cardLabel(card));
     b.addEventListener("click", function(){ selectCard(card.id); });
     wrap.appendChild(b);
@@ -1199,6 +1219,15 @@ function findMyCard(id){
 }
 function selectCard(id){
   if (!G || G.roundOver || G.turn !== mySeat) return;
+  var exp = tutExpectId();
+  if (exp !== undefined && id !== exp){
+    if (exp === null) toast("🎓 まずは吹き出しの説明を読んで、［次へ］を押してね。");
+    else {
+      var ec = findMyCard(exp);
+      toast("🎓 チュートリアル：まずは光っている「" + (ec ? cardLabel(ec) : "") + "」を選んでみよう。");
+    }
+    return;
+  }
   selectedId = (selectedId === id) ? null : id;
   renderHand();
 }
@@ -1226,6 +1255,106 @@ function updateSelInfo(){
 </script>
 <script>
 "use strict";
+/* ================= チュートリアル =================
+   配札とBOTの手が固定の練習モード（1ラウンド制）。
+   ステップ：0 導入 → 1 つながる条件 → 2 カードを出す → 3 ラッテル →
+   4 相手の内訳 → 5 ブロック狙い → 6 自由に打つ → 7 終了。
+   BOTは最初にタニー（場を変えない）を出し、次にセア5を出すよう固定。
+   プレイヤーがワイルドを「ルア7」と宣言すると、BOTは本当に出せる
+   カードが無く、ブロック+5が必ず発生する配札にしてある。 */
+var TUT_STEPS = [
+  { title:"🎓 チュートリアル 1/7 ― あなたの番だよ",
+    text:"ようこそ！これは練習モード。いまは「あなたの番」だよ。\n手札の中で光って浮き上がっているカードが、今出せるカード。グレーになっているカードは今は出せないよ。" },
+  { title:"🎓 チュートリアル 2/7 ― つながる条件は3つだけ",
+    text:"場のトップと「同じ属性／同じ数字／数字が±1」のどれか1つが合えば出せるよ。\n場の上のチップにも「🔥ルアならOK」「数字4ならOK」のように出ているから、いつでも確認できるよ。" },
+  { title:"🎓 チュートリアル 3/7 ― カードを出してみよう",
+    text:"光っている「🌿タリ4」をタップして、［出す］ボタンを押してみよう。\nトップのタリ3と、属性も数字（+1）もつながっているね。" },
+  { title:"🎓 チュートリアル 4/7 ― 役「ラッテル」を決めよう",
+    text:"BOTはタニー（2枚引く補助）を出したから、場のトップはタリ4のまま。\n次に「🌿タリ5」を出すと、タリ3→4→5で数字が3つ連続 ＝ 役「ラッテル」で得点2倍！出してみよう。" },
+  { title:"🎓 チュートリアル 5/7 ― 相手の手札を読もう",
+    text:"ラッテル成立！🎉\n画面上の「相手の手札」の内訳チップを見てみて。BOTはルアを0枚しか持っていない…ということは、ルアのカードを置けば止められるかも？" },
+  { title:"🎓 チュートリアル 6/7 ― ブロックを狙おう",
+    text:"あなたの「トロントコッパー」（ワイルド）を出して、「ルア」と「7」を宣言してみよう。\nBOTはルアを持っていないし、7の前後（6と8）の数字も無いから、出せずに山札を引くしかない ＝ ブロックで+5点が入るよ！" },
+  { title:"🎓 チュートリアル 7/7 ― あとは自由に！",
+    text:"これで基本はバッチリ！あとは自由に打ってみよう。\n手札を全部出し切ると上がりで+15点。役は「ラッテル×2／トゥロン×3／アシュラッテル×4」の3つだけ。相手が出せないカードを置くブロック+5も狙ってみて。" },
+  { title:"🎓 チュートリアル終了！",
+    text:"おつかれさま！基本の流れはつかめたはず。\n本番はメニューの「🤖 BOTと対戦」からどうぞ。もう一度練習したい時は、結果画面の「もう一度対戦」でこのチュートリアルがまた始まるよ。" }
+];
+function tutGuided(){
+  return TUT.active && TUT.step >= 0 && TUT.step <= 5;
+}
+function tutExpectId(){
+  if (!TUT.active) return undefined;          // チュートリアル外：制限なし
+  if (TUT.step === 2) return "r-tari-4-0";
+  if (TUT.step === 3) return "r-tari-5-0";
+  if (TUT.step === 5) return "s-toronto-0";
+  if (TUT.step >= 6) return undefined;        // 自由に打てる
+  return null;                                 // 説明ステップ：まだ出せない
+}
+function renderTut(){
+  var el = $("tut-bubble");
+  if (!el) return;
+  if (!TUT.active || !G){ el.classList.add("hidden"); return; }
+  var s = TUT_STEPS[TUT.step];
+  if (!s){ el.classList.add("hidden"); return; }
+  $("tut-title").textContent = s.title;
+  $("tut-text").textContent = s.text;
+  $("tut-next").classList.toggle("hidden", !(TUT.step === 0 || TUT.step === 1 || TUT.step === 4));
+  $("tut-quit").textContent = TUT.step === 7 ? "メニューに戻る" : "チュートリアルをやめる";
+  el.classList.remove("hidden");
+}
+function tutNext(){
+  if (!TUT.active) return;
+  if (TUT.step === 0) TUT.step = 1;
+  else if (TUT.step === 1) TUT.step = 2;
+  else if (TUT.step === 4) TUT.step = 5;
+  renderTut();
+}
+function tutAfterAction(seat){
+  if (!TUT.active || !G) return;
+  if (G.roundOver){ TUT.step = 7; renderTut(); return; }
+  if (seat === mySeat){
+    if (TUT.step === 2) TUT.step = 3;
+    else if (TUT.step === 3) TUT.step = 4;
+    /* ステップ5はBOTが引く（ブロック）まで表示したまま */
+  } else {
+    if (TUT.step === 5) TUT.step = 6;
+  }
+  renderTut();
+}
+function startTutorial(){
+  mySeat = 0;
+  G = newGameState("bot", 20261128, 1);
+  TUT.active = true;
+  TUT.step = 0;
+  TUT.script = [
+    { type:"play", cardId:"s-tani-1" },
+    { type:"play", cardId:"r-sea-5-0" }
+  ];
+  var byId = {};
+  buildDeck().forEach(function(c){ byId[c.id] = c; });
+  function take(id){ var c = byId[id]; delete byId[id]; return c; }
+  var starter = take("r-tari-3-0");
+  G.hands = [
+    ["r-tari-4-0","r-tari-5-0","r-rua-7-0","r-nobe-2-0","r-sea-1-0","s-toronto-0","s-tani-0"].map(take),
+    ["s-tani-1","r-sea-5-0","r-sea-3-0","r-nobe-4-0","r-nobe-3-0","r-tari-4-1","r-sea-2-0"].map(take)
+  ];
+  var drawnByBot = [take("r-nobe-1-0"), take("r-tari-2-0")];
+  var rest = Object.keys(byId).map(function(k){ return byId[k]; });
+  G.pile = rest.concat(drawnByBot);   // 山札は末尾から引く。BOTのタニーで引く2枚を末尾に置く
+  G.stack = [ resolveEntry(starter, 0, null) ];
+  G.stack[0].seat = -1;
+  G.turn = 0;
+  G.roundPts = [0,0];
+  selectedId = null;
+  glog("―― チュートリアル開始 ――");
+  glog("起点ルーン：" + cardLabel(starter) + " が場に公開された。先手は あなた。");
+  showScreen("scr-game");
+  renderGame();
+}
+</script>
+<script>
+"use strict";
 /* ================= picker for wild-ish specials ================= */
 var pickerState = null;
 function openPicker(card, needs, onDone){
@@ -1233,7 +1362,8 @@ function openPicker(card, needs, onDone){
   $("picker-title").textContent = SPECIALS[card.sp].name + " として出す";
   $("picker-desc").textContent = SPECIALS[card.sp].desc +
     (needs.fixedAttr ? "\n属性はトップと同じ「" + ATTRS[needs.fixedAttr].name + "」になります。" : "") +
-    (needs.fixedNum ? "\n数字はトップと同じ「" + needs.fixedNum + "」になります。" : "");
+    (needs.fixedNum ? "\n数字はトップと同じ「" + needs.fixedNum + "」になります。" : "") +
+    ((TUT.active && TUT.step === 5) ? "\n🎓 チュートリアル：「ルア」と「7」を選んでみよう。" : "");
   $("picker-attr-wrap").classList.toggle("hidden", !needs.attr);
   $("picker-num-wrap").classList.toggle("hidden", !needs.num);
   var aw = $("picker-attrs"); aw.innerHTML = "";
@@ -1290,6 +1420,7 @@ function myPlay(card, choice){
 }
 function myDraw(){
   if (!G || G.turn !== mySeat || G.roundOver) return;
+  if (tutGuided()){ toast("🎓 チュートリアル：いまは吹き出しの指示どおりにカードを出してみよう。"); return; }
   if (!onlineReady()){
     toast("⚠ 接続が開いていません。通信ログを確認し、「🔁 再送信」か開き直しを試してください。");
     return;
@@ -1305,6 +1436,12 @@ function maybeBot(){
   botTimer = setTimeout(function(){
     botTimer = null;
     if (!G || G.roundOver || G.turn !== 1) return;
+    if (TUT.active && TUT.script.length){
+      var a = TUT.script.shift();
+      if (a.type === "play") doPlay(1, a.cardId, a.choice || {});
+      else doDraw(1);
+      return;
+    }
     botAct();
   }, 950);
 }
@@ -1600,16 +1737,16 @@ function joinRoom(){
 /* ================= rules text ================= */
 var RULES_HTML = [
 "<h2>このゲームについて</h2>",
-"<p>ASHRATTöL（アシュラッテル）は、ルーンカードを場に繋いでコンボ（役）を作り、得点を競う2人対戦カードゲームです。運だけでなく、どのカードをいつ出すか、どの特殊ルーンを温存するかという読みと計算が勝負を決めます。対戦はメニューで選んだラウンド数（1／3／5／7、初期設定3）を行い、合計点が高い方の勝利です。</p>",
-"<h2>カード構成（全67枚）</h2>",
+"<p>ASHRATTöL（アシュラッテル）は、ルーンカードを場に繋いでコンボ（役）を作り、得点を競う2人対戦カードゲームです。役は3つだけ、特殊ルーンも3種だけに絞ってあるので、まずは「🎓 チュートリアル」で流れをつかむのがおすすめです。対戦はメニューで選んだラウンド数（1／3／5／7、初期設定3）を行い、合計点が高い方の勝利です。</p>",
+"<h2>カード構成（全61枚）</h2>",
 "<p><strong>ルーンカード（56枚）</strong>：4つの属性 × 数字1〜7 × 各2枚。</p>",
 "<ul>",
-"<li><span class='attr-chip' style='background:#3f9e63'>🌿 タリ</span> 緑の属性</li>",
-"<li><span class='attr-chip' style='background:#3a7bd5'>💧 ノベ</span> 青の属性</li>",
-"<li><span class='attr-chip' style='background:#e4572e'>🔥 ルア</span> 赤の属性</li>",
-"<li><span class='attr-chip' style='background:#c79a12'>⚡ セア</span> 黄の属性</li>",
+"<li><span class='attr-chip' style='background:#43a047'>🌿 タリ</span> 緑の属性</li>",
+"<li><span class='attr-chip' style='background:#1b9aaa'>💧 ノベ</span> 青の属性</li>",
+"<li><span class='attr-chip' style='background:#e85d3d'>🔥 ルア</span> 赤の属性</li>",
+"<li><span class='attr-chip' style='background:#dd9500'>⚡ セア</span> 黄の属性</li>",
 "</ul>",
-"<p><strong>特殊ルーン（11枚）</strong>：トロントコッパー×2、イートン×2、スートン×2、ケートン×2、タニー×2、シュラッテ・ヒートン×1。効果は後述します。特殊ルーンには「点数」が決まっていて、出す時の基本点と、ラウンド終了時に手札に残っていた場合のマイナス計算にはその点数を数字の代わりに使います。</p>",
+"<p><strong>特殊ルーン（5枚）</strong>：トロントコッパー×2、タニー×2、シュラッテ・ヒートン×1。効果は後述します。特殊ルーンには「点数」が決まっていて、出す時の基本点と、ラウンド終了時に手札に残っていた場合のマイナス計算にはその点数を数字の代わりに使います。</p>",
 "<h2>ゲームの進み方</h2>",
 "<ul>",
 "<li>各自、手札7枚でスタートします。場には最初の1枚（起点ルーン）が公開されて置かれます。</li>",
@@ -1623,38 +1760,25 @@ var RULES_HTML = [
 "<li><strong>同じ数字</strong>である</li>",
 "<li><strong>数字が±1</strong>である（例：トップが5なら4か6）</li>",
 "</ul>",
-"<p>特殊ルーンは、それぞれの効果の条件で出せます（次項）。画面では、出せるカードに緑の枠が付きます。</p>",
-"<h2>特殊ルーンの効果</h2>",
+"<p>画面では、<strong>出せるカードは光って浮き上がり</strong>、出せないカードはグレーになります。グレーのカードをタップすると、出せない理由が一言で表示されます。場のトップの下には「🔥ルアならOK」「数字4ならOK」「3か5ならOK」のように、つながる条件がチップで常に表示されます。今いちばん得点が高い出札には「おすすめ」バッジが付きます。</p>",
+"<h2>特殊ルーンの効果（3種だけ）</h2>",
 "<table>",
 "<tr><th>名前</th><th>点数</th><th>効果</th></tr>",
 "<tr><td>トロントコッパー</td><td>5点</td><td><strong>ワイルド。</strong>いつでも出せて、出す時に好きな属性と数字を宣言できます。その属性・数字のルーンとして場に置かれ、役の判定にもその値で数えます。</td></tr>",
-"<tr><td>イートン</td><td>4点</td><td><strong>数字の制限を無視。</strong>いつでも出せます。属性はトップと同じになり、数字は好きなものを宣言できます。</td></tr>",
-"<tr><td>スートン</td><td>4点</td><td><strong>属性の制限を無視。</strong>いつでも出せます。数字はトップと同じになり、属性は好きなものを宣言できます。</td></tr>",
-"<tr><td>ケートン</td><td>3点</td><td><strong>チェーン断ち切り。</strong>いつでも出せます。場の流れをリセットし、新しい起点になります。ケートンの次に出す人は、どのカードでも自由に出せます。相手のコンボの流れを壊すのにも使えます。</td></tr>",
 "<tr><td>タニー</td><td>2点</td><td><strong>補助。</strong>いつでも出せます。出すと山札から2枚引いて手札に加えます。タニー自体は場には置かれず、場のトップは変わりません。出したらターンは相手に移ります。</td></tr>",
 "<tr><td>シュラッテ・ヒートン</td><td>10点</td><td><strong>フィニッシュ専用の最強ルーン。</strong>自分の手札がこの1枚だけの時にだけ、いつでも出せます。その出札の得点が<strong>2倍</strong>になり、そのまま上がりになります。この上がりは役名<strong>「グランダシュラッテル」</strong>としてログと結果に表示されます。</td></tr>",
 "</table>",
-"<h2>得点と役（コンボ）</h2>",
+"<h2>得点と役（コンボは3つだけ）</h2>",
 "<p>カードを出すと、<strong>そのカードの数字（特殊ルーンは点数）がそのまま基本点</strong>になります。さらに、場に並んだ直近の並びで役が成立すると、その出札の得点に倍率がかかります。</p>",
 "<table>",
 "<tr><th>役</th><th>条件</th><th>倍率</th></tr>",
 "<tr><td>ラッテル</td><td>同じ属性で数字が3枚連続する（例：タリ3→タリ4→タリ5。逆向きも可）</td><td>×2</td></tr>",
 "<tr><td>トゥロン</td><td>同じ数字が3枚並ぶ（属性は問わない）</td><td>×3</td></tr>",
-"<tr><td>トゥルリネット</td><td>同じ属性で数字が4枚連続する（例：ノベ2→ノベ3→ノベ4→ノベ5。逆向きも可）</td><td>×3</td></tr>",
-"<tr><td>レイヴ</td><td>属性が3種すべてバラバラで、数字が3枚連続する（例：タリ3→ノベ4→セア5。逆向きも可）</td><td>×3</td></tr>",
-"<tr><td>バブルレイヴズ</td><td>同じ属性・同じ数字のペアが2組連続で並ぶ（例：ルア4→ルア4→タリ6→タリ6）</td><td>×3</td></tr>",
-"<tr><td>イグマス</td><td>数字が5枚すべてバラバラに並ぶ（属性は問わない）</td><td>×3</td></tr>",
-"<tr><td>シュラッテル</td><td>同じ属性が4枚以上連続する（数字は問わない）</td><td>×2</td></tr>",
-"<tr><td>シュロッテルズ</td><td>同じ属性が3枚連続する（数字は問わない）</td><td>×2</td></tr>",
-"<tr><td>アシュラッテル</td><td>同じ属性で数字が5枚連続する（例：タリ1→タリ2→タリ3→タリ4→タリ5。逆向きも可）。ゲーム名を冠する最上位の通常役で、成立すると画面に大きく表示されます</td><td>×4</td></tr>",
-"<tr><td>トゥロンタラ</td><td>属性はバラバラ（全部同じ属性ではない）で、数字が3枚連続する（例：タリ3→ノベ4→ルア5。逆向きも可）</td><td>×2</td></tr>",
-"<tr><td>バブル</td><td>同じ属性・同じ数字のカード（2枚あるコピー同士）が2枚並ぶ（例：タリ4→タリ4）</td><td>×2</td></tr>",
-"<tr><td>デルテス</td><td>同じ数字2枚と、その数字の±1が1枚並ぶ（例：5→5→6、4→5→5など。並び順は問わない）</td><td>×2</td></tr>",
-"<tr><td>デルタイグマ</td><td>数字3枚がすべて奇数、またはすべて偶数になる（例：1→3→7、2→4→6）</td><td>×2</td></tr>",
+"<tr><td>アシュラッテル</td><td>同じ属性で数字が5枚連続する（例：タリ1→タリ2→タリ3→タリ4→タリ5。逆向きも可）。ゲーム名を冠する最上位の役で、成立すると画面に大きく表示されます</td><td>×4</td></tr>",
 "<tr><td>グランダシュラッテル</td><td>シュラッテ・ヒートンを手札最後の1枚で出して上がるフィニッシュ</td><td>出札×2</td></tr>",
 "</table>",
 "<ul>",
-"<li>役が重なった場合は、<strong>一番大きい倍率だけ</strong>が適用されます（例：ラッテルとシュラッテルが同時成立しても×2のまま。トゥロン成立なら×3、アシュラッテル成立なら×4）。</li>",
+"<li>役が重なった場合は、<strong>一番大きい倍率だけ</strong>が適用されます。</li>",
 "<li>倍率がかかるのは、その役を完成させた出札の得点だけです。</li>",
 "<li>得点の内訳（基本点 → 役 → 倍率 → 合計）は、そのつど画面のログに「🧮 得点内訳」として役名付きで表示されます。</li>",
 "<li>例：ルア6を出してラッテル成立 → 基本6点 → ラッテル×2 ＝ 12点。同じ数字を3枚目で出してトゥロン成立 → 基本点 → トゥロン×3。</li>",
@@ -1682,7 +1806,7 @@ var RULES_HTML = [
 "<li><strong>ブロックボーナス +5点</strong>：相手が「出せるカードが本当に1枚も無くて」山札から引くことになった場合、その場のトップカードを置いたプレイヤーに<strong>ブロックボーナス+5点</strong>が入ります（得点内訳のログに「ブロック +5」と表示されます）。相手が出せるカードがあるのに自発的に引いた場合と、ラウンド開始時の初期トップカードでは発生しません。相手が持っていない属性や、±1の逃げ道が少ない端の数字（1と7）を置くとブロックしやすくなります。</li>",
 "</ul>",
 "<h2>BOTについて</h2>",
-"<p>BOTは、出せるカードの中で最も得点が高いものを選び、役が付くカードを優先します。ラッテルやシュラッテルだけでなく、トゥロンタラ、バブル、トゥルリネット、レイヴ、デルテス、デルタイグマ、イグマス、シュロッテルズ、バブルレイヴズなど全ての役で倍率が付くカードを、得点計算に入れて狙います。特殊ルーンは温存気味に使い、通常カードで出せる間はめったに切りません。さらに、あなたが出せるカードを無くすような置き方や端の数字（1と7）を少し優先して、ブロックボーナスも狙ってきます。</p>",
+"<p>BOTは、出せるカードの中で最も得点が高いものを選び、役（ラッテル／トゥロン／アシュラッテル）が付くカードを優先します。特殊ルーンは温存気味に使い、通常カードで出せる間はめったに切りません。さらに、あなたが出せるカードを無くすような置き方や端の数字（1と7）を少し優先して、ブロックボーナスも狙ってきます。</p>",
 "<h2>オンライン対戦について</h2>",
 "<ul>",
 "<li>ホストが「部屋を作る」と4文字の部屋コードが表示されます。ゲストはそのコードを入力して接続します。</li>",
@@ -1698,17 +1822,7 @@ var RULES_HTML = [
 var ROLE_LIST = [
   ["アシュラッテル", "同じ属性で数字が5枚連続する", "×4"],
   ["トゥロン", "同じ数字が3枚並ぶ", "×3"],
-  ["トゥルリネット", "同じ属性で数字が4枚連続する", "×3"],
-  ["レイヴ", "属性が3種すべてバラバラで、数字が3枚連続する", "×3"],
-  ["バブルレイヴズ", "同じ属性・同じ数字のペアが2組連続で並ぶ", "×3"],
-  ["イグマス", "数字が5枚すべてバラバラに並ぶ", "×3"],
   ["ラッテル", "同じ属性で数字が3枚連続する", "×2"],
-  ["シュラッテル", "同じ属性が4枚以上連続する（数字は問わない）", "×2"],
-  ["シュロッテルズ", "同じ属性が3枚連続する（数字は問わない）", "×2"],
-  ["トゥロンタラ", "属性はバラバラ（全部同じ属性ではない）で、数字が3枚連続する", "×2"],
-  ["バブル", "同じ属性・同じ数字のペアが2枚並ぶ", "×2"],
-  ["デルテス", "同じ数字2枚と、その数字の±1が1枚並ぶ（並び順は問わない）", "×2"],
-  ["デルタイグマ", "数字3枚がすべて奇数、またはすべて偶数になる", "×2"],
   ["グランダシュラッテル", "シュラッテ・ヒートンを手札最後の1枚で出して上がるフィニッシュ", "出札×2"]
 ];
 function openInfo(kind){
@@ -1738,6 +1852,9 @@ function init(){
     mySeat = 0;
     startMatch("bot", (Math.random() * 1e9) >>> 0, settings.rounds);
   });
+  $("btn-tutorial").addEventListener("click", function(){ startTutorial(); });
+  $("tut-next").addEventListener("click", function(){ tutNext(); });
+  $("tut-quit").addEventListener("click", function(){ quitToMenu(); });
   $("btn-online").addEventListener("click", function(){
     $("rounds-note").textContent = "現在の設定：全" + settings.rounds + "ラウンド制（ホストが「対戦開始」を押すと、この設定で始まります）。";
     showScreen("scr-online");
