@@ -203,6 +203,26 @@
       .pick-btn.picked{ border-color:var(--accent); background:var(--accent); color:#fff8ea; }
       .pick-label{ font-size:13px; font-weight:700; color:var(--ink-dim); margin-top:12px; }
 
+      /* ---------- toast / score strip ---------- */
+      .toast{
+        position:fixed; left:50%; transform:translateX(-50%);
+        bottom:calc(16px + env(safe-area-inset-bottom)); z-index:70;
+        background:var(--ink); color:var(--bg); font-size:14.5px; font-weight:700;
+        padding:12px 18px; border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.35);
+        max-width:92vw; text-align:center; line-height:1.6;
+      }
+      .score-strip{
+        margin-top:8px; background:var(--panel2); border:1.5px solid var(--line);
+        border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.7;
+        display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center;
+      }
+      .strip-lead{ font-weight:800; }
+      .hist-chip{
+        background:var(--panel); border:1px solid var(--line); border-radius:20px;
+        padding:1px 10px; font-size:12.5px; font-weight:700; white-space:nowrap;
+      }
+      .hist-chip b{ color:var(--accent-ink); }
+
       /* ---------- アシュラッテル celebration ---------- */
       .ash-celebration{
         position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
@@ -239,17 +259,28 @@
           <div class="rune-row">ᚨ ᛋ ᚺ ᚱ ᚨ ᛏ ᛏ ᛖ ᛚ</div>
           <h1 class="game-title">ASHRATTöL</h1>
           <p class="subtitle">アシュラッテル ― ルーンを繋いでコンボを組む、頭脳派カードバトル</p>
-          <div><span class="version-banner">バージョン 2</span></div>
+          <div><span class="version-banner">バージョン 3</span></div>
         </div>
         <div class="menu-btns">
           <button class="big-btn primary" id="btn-bot">🤖　BOTと対戦（すぐ遊べる）</button>
           <button class="big-btn" id="btn-online">🌐　オンライン対戦（部屋コードで接続）</button>
           <button class="big-btn" id="btn-rules">📖　あそびかた（ルール説明）</button>
         </div>
+        <div class="panel">
+          <h2>⚙ 対戦設定</h2>
+          <div class="pick-label" style="margin-top:2px;">ラウンド数（このラウンド数だけ対戦し、合計点が多い方の勝ち）</div>
+          <div class="pick-grid" id="rounds-picker">
+            <button class="pick-btn" data-rounds="1">1</button>
+            <button class="pick-btn" data-rounds="3">3</button>
+            <button class="pick-btn" data-rounds="5">5</button>
+            <button class="pick-btn" data-rounds="7">7</button>
+          </div>
+          <p class="status-line">オンライン対戦では、ホスト（部屋を作る側）の設定が両方に適用されます。</p>
+        </div>
         <p class="menu-note">
           場のルーンに「同じ属性／同じ数字／数字が±1」のカードを繋いでいく2人対戦ゲーム。
-          繋ぎ方で役（ラッテル／トゥロン／シュラッテル／アシュラッテル／トゥロンタラ／バブル）が付き、得点が跳ね上がる。
-          特殊ルーンの使いどころと、どのカードを温存するかの読みが勝負を決める。3ラウンドの合計点で勝敗。
+          繋ぎ方で役（ラッテル／トゥロン／シュラッテル／アシュラッテル／トゥロンタラ／バブル／トゥルリネット／レイヴ／デルテス／デルタイグマ／イグマス／シュロッテルズ／バブルレイヴズ）が付き、得点が跳ね上がる。
+          特殊ルーンの使いどころと、どのカードを温存するかの読みが勝負を決める。選んだラウンド数の合計点で勝敗。
         </p>
       </section>
 
@@ -259,6 +290,7 @@
         <div class="panel">
           <h2>部屋を作る（ホスト）</h2>
           <p class="status-line">部屋コードを相手に教えてください。相手がコードを入力して接続すると、対戦を開始できます。</p>
+          <p class="status-line" id="rounds-note"></p>
           <div class="btn-row">
             <button class="btn primary" id="btn-host">部屋を作る</button>
           </div>
@@ -311,6 +343,8 @@
           </div>
         </div>
 
+        <div class="score-strip" id="score-strip"></div>
+
         <div class="opp-area">
           <div class="area-label" id="opp-label">相手の手札</div>
           <div class="backs" id="opp-backs"></div>
@@ -354,6 +388,9 @@
       </div>
     </div>
 
+    <!-- toast (お知らせ専用。結果モーダルとは別枠なのでボタンを消さない) -->
+    <div class="toast hidden" id="toast"></div>
+
     <!-- picker modal -->
     <div class="modal-veil hidden" id="picker-veil">
       <div class="modal">
@@ -386,8 +423,8 @@
 <script>
 "use strict";
 /* ================= data ================= */
-var VERSION = 2;
-var VER_STR = "ashrattol-v2";
+var VERSION = 3;
+var VER_STR = "ashrattol-v3";
 var ATTRS = {
   tari: { name:"タリ", icon:"🌿", rune:"ᚹ", color:"#3f9e63" },
   nobe: { name:"ノベ", icon:"💧", rune:"ᛚ", color:"#3a7bd5" },
@@ -403,8 +440,9 @@ var SPECIALS = {
   tani:    { name:"タニー",           pts:2,  copies:2, mark:"ᛏ", desc:"出すと山札から2枚引く補助ルーン。場には置かない。" },
   heaton:  { name:"シュラッテ・ヒートン", pts:10, copies:1, mark:"ᚺ", desc:"手札がこれ1枚だけの時に出せるフィニッシュ専用。出札の得点2倍で上がる（役名：グランダシュラッテル）。" }
 };
-var ROUNDS_TOTAL = 3;
+var DEFAULT_ROUNDS = 3;
 var WIN_BONUS = 15;
+var settings = { rounds: DEFAULT_ROUNDS };
 
 function buildDeck(){
   var deck = [], i, n, c, k;
@@ -467,13 +505,15 @@ var selectedId = null;
 var botTimer = null;
 var roundOverTimer = null;
 
-function newGameState(mode, baseSeed){
+function newGameState(mode, baseSeed, roundsTotal){
   return {
     mode: mode,               // 'bot' | 'online'
     baseSeed: baseSeed,
+    roundsTotal: roundsTotal || DEFAULT_ROUNDS,
     round: 1,
     totals: [0,0],
     roundPts: [0,0],
+    history: [],              // per-round results: {round, pts, bonus, pen, totals}
     pile: [], hands: [[],[]], stack: [],   // stack entries: {card, attr, num, free, seat}
     turn: 0, passes: 0, roundOver: false, matchOver: false,
     grandFinisher: null,   // seat that finished with グランダシュラッテル this round, or null
@@ -482,8 +522,8 @@ function newGameState(mode, baseSeed){
 }
 function roundSeed(){ return (G.baseSeed + G.round * 7919) >>> 0; }
 
-function startMatch(mode, baseSeed){
-  G = newGameState(mode, baseSeed);
+function startMatch(mode, baseSeed, roundsTotal){
+  G = newGameState(mode, baseSeed, roundsTotal);
   selectedId = null;
   startRound();
   showScreen("scr-game");
@@ -502,16 +542,22 @@ function startRound(){
   G.turn = (G.round % 2 === 1) ? 0 : 1;   // odd rounds: seat 0 first
   selectedId = null;
   glog("―― 第" + G.round + "ラウンド開始 ――");
-  glog("起点ルーン：" + cardLabel(starter) + " が場に公開された。先手は " + seatName(G.turn) + "。");
+  var startEntry = G.stack[0];
+  var startNote = (starter.kind === "special" && !startEntry.free) ? "（" + ATTRS[startEntry.attr].name + startEntry.num + " として）" : "";
+  glog("起点ルーン：" + cardLabel(starter) + startNote + " が場に公開された。先手は " + seatName(G.turn) + "。");
   renderGame();
 }
-/* Resolve a played card into a stack entry. choice = {attr, num} for wild-ish cards. */
+/* Resolve a played card into a stack entry. choice = {attr, num} for wild-ish cards.
+   choice may be missing (e.g. the round's starter card is a wild-ish special);
+   fall back to a fixed declaration so round start can never throw and freeze the game. */
 function resolveEntry(card, seat, choice){
   if (card.kind === "rune") return { card:card, attr:card.attr, num:card.num, free:false, seat:seat };
+  var ch = choice || {};
+  var dAttr = ch.attr || "tari", dNum = ch.num || 4;
   switch (card.sp){
-    case "toronto": return { card:card, attr:choice.attr, num:choice.num, free:false, seat:seat };
-    case "eaton":   return { card:card, attr:choice.attr, num:choice.num, free:false, seat:seat };
-    case "suton":   return { card:card, attr:choice.attr, num:choice.num, free:false, seat:seat };
+    case "toronto": return { card:card, attr:dAttr, num:dNum, free:false, seat:seat };
+    case "eaton":   return { card:card, attr:dAttr, num:dNum, free:false, seat:seat };
+    case "suton":   return { card:card, attr:dAttr, num:dNum, free:false, seat:seat };
     case "keton":   return { card:card, attr:null, num:null, free:true, seat:seat };
     case "heaton":  return { card:card, attr:null, num:null, free:true, seat:seat };
   }
@@ -564,10 +610,17 @@ function entryLabel(e){
    同倍率の時は優先度が高い役名を表示する。
    - アシュラッテル ×4 : 同じ属性で数字が5枚連続（最上位の通常役）
    - トゥロン       ×3 : 同じ数字3枚
+   - トゥルリネット ×3 : 同じ属性で数字が4枚連続
+   - レイヴ         ×3 : 属性が3種すべてバラバラで数字が3枚連続
+   - バブルレイヴズ ×3 : 同属性・同数字のペアが2組連続で並ぶ
+   - イグマス       ×3 : 数字が5枚すべてバラバラ
    - シュラッテル   ×2 : 同じ属性が4枚以上連続
    - ラッテル       ×2 : 同じ属性で数字が3枚連続
-   - トゥロンタラ   ×2 : 属性はバラバラで数字が3枚連続
-   - バブル         ×2 : 同じ属性・同じ数字のペアが2枚並ぶ */
+   - トゥロンタラ   ×2 : 属性が混ざって数字が3枚連続
+   - バブル         ×2 : 同じ属性・同じ数字のペアが2枚並ぶ
+   - シュロッテルズ ×2 : 同じ属性が3枚連続
+   - デルテス       ×2 : 同じ数字2枚＋その±1が1枚
+   - デルタイグマ   ×2 : 数字3枚がすべて奇数か、すべて偶数 */
 function roleFor(stack){
   var n = stack.length;
   function tail(k){ return stack.slice(n - k); }
@@ -602,11 +655,39 @@ function roleFor(stack){
       } else if (isSeq(t3)){
         if (allSameAttr(t3)) add(2, 60, "ラッテル");
         else add(2, 50, "トゥロンタラ");
+        // レイヴ：属性が3種すべてバラバラで数字3連続
+        if (t3[0].attr !== t3[1].attr && t3[1].attr !== t3[2].attr && t3[0].attr !== t3[2].attr){
+          add(3, 80, "レイヴ");
+        }
+      }
+      // デルテス：同じ数字2枚＋その数字の±1が1枚（並び順は問わない）
+      var dNums = [t3[0].num, t3[1].num, t3[2].num];
+      for (var di = 0; di < 3; di++){
+        var o1 = dNums[(di + 1) % 3], o2 = dNums[(di + 2) % 3];
+        if (o1 === o2 && Math.abs(dNums[di] - o1) === 1){ add(2, 30, "デルテス"); break; }
+      }
+      // デルタイグマ：3枚とも奇数、または3枚とも偶数
+      if (dNums[0] % 2 === dNums[1] % 2 && dNums[1] % 2 === dNums[2] % 2){
+        add(2, 25, "デルタイグマ");
       }
     }
   }
-  // シュラッテル：同じ属性が4枚以上連続（属性の連続。数字は問わない）
+  // バブルレイヴズ：同属性・同数字のペアが2組連続で並ぶ
   if (n >= 4){
+    var t4 = tail(4);
+    if (allReal(t4) &&
+        t4[0].attr === t4[1].attr && t4[0].num === t4[1].num &&
+        t4[2].attr === t4[3].attr && t4[2].num === t4[3].num){
+      add(3, 75, "バブルレイヴズ");
+    }
+    // トゥルリネット：同じ属性で数字が4枚連続
+    if (allReal(t4) && allSameAttr(t4) && isSeq(t4)){
+      add(3, 85, "トゥルリネット");
+    }
+  }
+  // シュラッテル：同じ属性が4枚以上連続（属性の連続。数字は問わない）
+  // シュロッテルズ：同じ属性が3枚連続
+  if (n >= 3){
     var run = 0, attr = null;
     for (var i = n - 1; i >= 0; i--){
       var e = stack[i];
@@ -616,12 +697,22 @@ function roleFor(stack){
       else break;
     }
     if (run >= 4) add(2, 70, "シュラッテル");
+    else if (run === 3) add(2, 35, "シュロッテルズ");
   }
   // アシュラッテル：同じ属性で数字が5枚連続
   if (n >= 5){
     var t5 = tail(5);
     if (allReal(t5) && allSameAttr(t5) && isSeq(t5)){
       add(4, 100, "アシュラッテル");
+    }
+    // イグマス：数字が5枚すべてバラバラ
+    if (allReal(t5)){
+      var seen = {}, distinct = true;
+      for (var q = 0; q < 5; q++){
+        if (seen[t5[q].num]){ distinct = false; break; }
+        seen[t5[q].num] = true;
+      }
+      if (distinct) add(3, 72, "イグマス");
     }
   }
   if (candidates.length === 0) return { mult:1, name:"" };
@@ -748,24 +839,32 @@ function endRound(winnerSeat){
     lines.push("両者とも残り手札の合計ぶんマイナス（あなた -" + pen[mySeat] + "点 / " + seatName(1-mySeat) + " -" + pen[1-mySeat] + "点）。");
   }
   for (var s = 0; s < 2; s++) G.totals[s] += G.roundPts[s] + bonus[s] - pen[s];
+  G.history.push({ round: G.round, pts: [G.roundPts[0], G.roundPts[1]], bonus: bonus, pen: pen, totals: [G.totals[0], G.totals[1]] });
   lines.push("このラウンド：あなた " + G.roundPts[mySeat] + "点" + (bonus[mySeat] ? " +ボーナス" + bonus[mySeat] : "") + (pen[mySeat] ? " -" + pen[mySeat] : "") +
              " ／ " + seatName(1-mySeat) + " " + G.roundPts[1-mySeat] + "点" + (bonus[1-mySeat] ? " +ボーナス" + bonus[1-mySeat] : "") + (pen[1-mySeat] ? " -" + pen[1-mySeat] : ""));
   lines.push("合計点：あなた " + G.totals[mySeat] + "点 ／ " + seatName(1-mySeat) + " " + G.totals[1-mySeat] + "点");
   glog(lines[0], true);
   renderGame();
-  var isFinal = (G.round >= ROUNDS_TOTAL);
+  var isFinal = (G.round >= G.roundsTotal);
   if (isFinal) G.matchOver = true;
   var body = lines.join("\n");
   if (isFinal){
     var win = G.totals[mySeat] > G.totals[1-mySeat];
     var draw = G.totals[mySeat] === G.totals[1-mySeat];
-    body += "\n\n" + (draw ? "引き分け！" : (win ? "🏆 あなたの勝利！" : "相手の勝利…"));
+    body += "\n\n―― ラウンド別スコア ――";
+    G.history.forEach(function(h){
+      var netMe = h.pts[mySeat] + h.bonus[mySeat] - h.pen[mySeat];
+      var netOpp = h.pts[1-mySeat] + h.bonus[1-mySeat] - h.pen[1-mySeat];
+      body += "\n第" + h.round + "ラウンド：あなた " + netMe + "点 ／ " + seatName(1-mySeat) + " " + netOpp + "点（累計 " + h.totals[mySeat] + " - " + h.totals[1-mySeat] + "）";
+    });
+    body += "\n\n最終結果：あなた " + G.totals[mySeat] + "点 ／ " + seatName(1-mySeat) + " " + G.totals[1-mySeat] + "点";
+    body += "\n" + (draw ? "引き分け！" : (win ? "🏆 あなたの勝利！" : "相手の勝利…"));
     showModal("対戦結果", body, [
       { label:"もう一度対戦", primary:true, fn:function(){ hideModal(); rematch(); } },
       { label:"メニューに戻る", fn:function(){ hideModal(); quitToMenu(); } }
     ]);
   } else {
-    body += "\n\nまもなく次のラウンドが始まります。";
+    body += "\n\nまもなく次のラウンドが始まります（あと " + (G.roundsTotal - G.round) + " ラウンド）。";
     showModal("ラウンド結果", body, [
       { label:"次のラウンドへ", primary:true, fn:function(){ hideModal(); advanceRound(); } }
     ]);
@@ -775,17 +874,18 @@ function endRound(winnerSeat){
 function advanceRound(){
   if (roundOverTimer){ clearTimeout(roundOverTimer); roundOverTimer = null; }
   if (!G || !G.roundOver || G.matchOver) return;
+  if (G.mode === "online") netSend({ t:"next", round: G.round });
   G.round++;
   startRound();
   maybeBot();
 }
 function rematch(){
   if (G.mode === "bot"){
-    startMatch("bot", (Math.random() * 1e9) >>> 0);
+    startMatch("bot", (Math.random() * 1e9) >>> 0, G.roundsTotal);
   } else if (net.isHost){
     var seed = (Math.random() * 1e9) >>> 0;
-    netSend({ t:"start", seed: seed });
-    startMatch("online", seed);
+    netSend({ t:"start", seed: seed, rounds: settings.rounds });
+    startMatch("online", seed, settings.rounds);
   } else {
     netSend({ t:"wantRematch" });
     toast("ホストに再戦をリクエストしました。ホストが開始するまでお待ちください。");
@@ -820,8 +920,19 @@ function escapeHtml(s){
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 var toastTimer = null;
+/* お知らせは結果モーダルとは別の浮動表示にする。
+   以前はモーダルを流用していたため、ラウンド結果の「次のラウンドへ」
+   ボタンがお知らせに上書きされて消え、進行不能になることがあった。 */
 function toast(msg){
-  showModal("お知らせ", msg, [{ label:"OK", primary:true, fn:function(){ hideModal(); } }]);
+  var el = $("toast");
+  if (!el){ return; }
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){
+    el.classList.add("hidden");
+    toastTimer = null;
+  }, 3400);
 }
 function showModal(title, body, btns){
   $("modal-title").textContent = title;
@@ -849,7 +960,8 @@ function renderGame(){
   $("sub-opp").textContent = "このラウンド " + G.roundPts[opp] + "点";
   $("who-opp").textContent = G.mode === "bot" ? "BOT" : "相手";
   $("round-label").textContent = "第" + G.round + "ラウンド";
-  $("deck-label").textContent = "山札 " + G.pile.length + "枚";
+  $("deck-label").textContent = "全" + G.roundsTotal + "R制 ／ 山札 " + G.pile.length + "枚";
+  renderScoreStrip();
   $("cell-me").classList.toggle("turn-now", G.turn === me && !G.roundOver);
   $("cell-opp").classList.toggle("turn-now", G.turn === opp && !G.roundOver);
 
@@ -893,6 +1005,24 @@ function renderGame(){
   $("btn-resend3").classList.toggle("hidden", G.mode !== "online");
   $("netlog2").classList.toggle("hidden", G.mode !== "online");
 }
+function renderScoreStrip(){
+  var el = $("score-strip");
+  if (!el || !G) return;
+  var me = mySeat, opp = 1 - mySeat;
+  var diff = G.totals[me] - G.totals[opp];
+  var lead;
+  if (diff > 0) lead = "あなたが " + diff + "点リード";
+  else if (diff < 0) lead = seatName(opp) + "が " + (-diff) + "点リード";
+  else lead = "互角";
+  var remain = G.roundsTotal - G.round + (G.roundOver ? 0 : 1);
+  var html = "<span class=\"strip-lead\">🏁 全" + G.roundsTotal + "ラウンド制（残り" + remain + "）：" + lead + "</span>";
+  G.history.forEach(function(h){
+    var netMe = h.pts[me] + h.bonus[me] - h.pen[me];
+    var netOpp = h.pts[opp] + h.bonus[opp] - h.pen[opp];
+    html += "<span class=\"hist-chip\">R" + h.round + " <b>" + netMe + "</b> - " + netOpp + "</span>";
+  });
+  el.innerHTML = html;
+}
 function currentChainInfo(){
   var n = G.stack.length, run = 0, attr = null;
   for (var i = n - 1; i >= 0; i--){
@@ -902,7 +1032,8 @@ function currentChainInfo(){
     else if (e.attr === attr) run++;
     else break;
   }
-  if (run >= 2 && attr) return "現在 " + ATTRS[attr].name + " が" + run + "枚連続中（4枚でシュラッテル×2）。";
+  if (run >= 3 && attr) return "現在 " + ATTRS[attr].name + " が" + run + "枚連続中（シュラッテル成立中）。";
+  if (run === 2 && attr) return "現在 " + ATTRS[attr].name + " が2枚連続中（3枚でシュロッテルズ×2、4枚でシュラッテル×2）。";
   return "";
 }
 function renderHand(){
@@ -1017,7 +1148,16 @@ function refreshPicker(){
 function closePicker(){ pickerState = null; $("picker-veil").classList.add("hidden"); }
 
 /* ================= my actions (local + online send) ================= */
+/* オンラインで接続が開いていないのに手札操作だけローカルで進めると、
+   両端末の状態がズレて対戦が止まる。送信できない時は操作自体を止める。 */
+function onlineReady(){
+  return G.mode !== "online" || (net.conn && net.conn.open);
+}
 function myPlay(card, choice){
+  if (!onlineReady()){
+    toast("⚠ 接続が開いていません。通信ログを確認し、「🔁 再送信」か開き直しを試してください。");
+    return;
+  }
   if (G.mode === "online"){
     netSend({ t:"play", round: G.round, cardId: card.id, choice: choice || null });
   }
@@ -1025,6 +1165,10 @@ function myPlay(card, choice){
 }
 function myDraw(){
   if (!G || G.turn !== mySeat || G.roundOver) return;
+  if (!onlineReady()){
+    toast("⚠ 接続が開いていません。通信ログを確認し、「🔁 再送信」か開き直しを試してください。");
+    return;
+  }
   if (G.mode === "online") netSend({ t:"draw", round: G.round });
   doDraw(mySeat);
 }
@@ -1200,6 +1344,10 @@ function wireConn(conn){
     conn.peerConnection.addEventListener("iceconnectionstatechange", function(){
       var st = conn.peerConnection.iceConnectionState;
       netLog("ICE状態：" + st + (st === "disconnected" ? "（一時的な揺れです。切断扱いにはしません）" : ""));
+      if (st === "failed"){
+        netLog("ICE failed：接続が確立できませんでした。");
+        toast("⚠ 接続が不安定で確立できませんでした。「🔁 再送信」ボタンで様子を見るか、2人ともリンクを開き直してください。");
+      }
     });
   }
   conn.on("error", function(err){
@@ -1220,7 +1368,7 @@ function handleNetMsg(msg){
       }
       break;
     case "wantStart":
-      if (net.isHost && G && G.mode === "online") netSend({ t:"start", seed: G.baseSeed });
+      if (net.isHost && G && G.mode === "online") netSend({ t:"start", seed: G.baseSeed, rounds: G.roundsTotal });
       else if (net.isHost) netLog("相手が開始待ちです。「対戦開始」を押してください。");
       break;
     case "wantRematch":
@@ -1230,7 +1378,14 @@ function handleNetMsg(msg){
       if (!net.isHost){
         net.started = true;
         mySeat = 1;
-        startMatch("online", msg.seed >>> 0);
+        startMatch("online", msg.seed >>> 0, msg.rounds || DEFAULT_ROUNDS);
+      }
+      break;
+    case "next":
+      // 相手が次のラウンドへ進んだら、自分も結果表示中なら進む（進行の取りこぼし防止）
+      if (G && G.mode === "online" && G.roundOver && !G.matchOver && msg.round === G.round){
+        hideModal();
+        advanceRound();
       }
       break;
     case "play":
@@ -1316,7 +1471,7 @@ function joinRoom(){
 /* ================= rules text ================= */
 var RULES_HTML = [
 "<h2>このゲームについて</h2>",
-"<p>ASHRATTöL（アシュラッテル）は、ルーンカードを場に繋いでコンボ（役）を作り、得点を競う2人対戦カードゲームです。運だけでなく、どのカードをいつ出すか、どの特殊ルーンを温存するかという読みと計算が勝負を決めます。対戦は全3ラウンド、合計点が高い方の勝利です。</p>",
+"<p>ASHRATTöL（アシュラッテル）は、ルーンカードを場に繋いでコンボ（役）を作り、得点を競う2人対戦カードゲームです。運だけでなく、どのカードをいつ出すか、どの特殊ルーンを温存するかという読みと計算が勝負を決めます。対戦はメニューで選んだラウンド数（1／3／5／7、初期設定3）を行い、合計点が高い方の勝利です。</p>",
 "<h2>カード構成（全67枚）</h2>",
 "<p><strong>ルーンカード（56枚）</strong>：4つの属性 × 数字1〜7 × 各2枚。</p>",
 "<ul>",
@@ -1356,10 +1511,17 @@ var RULES_HTML = [
 "<tr><th>役</th><th>条件</th><th>倍率</th></tr>",
 "<tr><td>ラッテル</td><td>同じ属性で数字が3枚連続する（例：タリ3→タリ4→タリ5。逆向きも可）</td><td>×2</td></tr>",
 "<tr><td>トゥロン</td><td>同じ数字が3枚並ぶ（属性は問わない）</td><td>×3</td></tr>",
+"<tr><td>トゥルリネット</td><td>同じ属性で数字が4枚連続する（例：ノベ2→ノベ3→ノベ4→ノベ5。逆向きも可）</td><td>×3</td></tr>",
+"<tr><td>レイヴ</td><td>属性が3種すべてバラバラで、数字が3枚連続する（例：タリ3→ノベ4→セア5。逆向きも可）</td><td>×3</td></tr>",
+"<tr><td>バブルレイヴズ</td><td>同じ属性・同じ数字のペアが2組連続で並ぶ（例：ルア4→ルア4→タリ6→タリ6）</td><td>×3</td></tr>",
+"<tr><td>イグマス</td><td>数字が5枚すべてバラバラに並ぶ（属性は問わない）</td><td>×3</td></tr>",
 "<tr><td>シュラッテル</td><td>同じ属性が4枚以上連続する（数字は問わない）</td><td>×2</td></tr>",
+"<tr><td>シュロッテルズ</td><td>同じ属性が3枚連続する（数字は問わない）</td><td>×2</td></tr>",
 "<tr><td>アシュラッテル</td><td>同じ属性で数字が5枚連続する（例：タリ1→タリ2→タリ3→タリ4→タリ5。逆向きも可）。ゲーム名を冠する最上位の通常役で、成立すると画面に大きく表示されます</td><td>×4</td></tr>",
 "<tr><td>トゥロンタラ</td><td>属性はバラバラ（全部同じ属性ではない）で、数字が3枚連続する（例：タリ3→ノベ4→ルア5。逆向きも可）</td><td>×2</td></tr>",
 "<tr><td>バブル</td><td>同じ属性・同じ数字のカード（2枚あるコピー同士）が2枚並ぶ（例：タリ4→タリ4）</td><td>×2</td></tr>",
+"<tr><td>デルテス</td><td>同じ数字2枚と、その数字の±1が1枚並ぶ（例：5→5→6、4→5→5など。並び順は問わない）</td><td>×2</td></tr>",
+"<tr><td>デルタイグマ</td><td>数字3枚がすべて奇数、またはすべて偶数になる（例：1→3→7、2→4→6）</td><td>×2</td></tr>",
 "<tr><td>グランダシュラッテル</td><td>シュラッテ・ヒートンを手札最後の1枚で出して上がるフィニッシュ</td><td>出札×2</td></tr>",
 "</table>",
 "<ul>",
@@ -1382,9 +1544,9 @@ var RULES_HTML = [
 "<li>シュラッテ・ヒートンで上がると、その出札の得点が2倍になります（上がりボーナス+15点も通常通り入ります）。この上がりは<strong>「グランダシュラッテル」</strong>としてログと結果表示に出ます。</li>",
 "</ul>",
 "<h2>勝敗</h2>",
-"<p>全3ラウンドを行い、<strong>3ラウンドの合計点が高い方の勝利</strong>です。同点の場合は引き分けです。</p>",
+"<p>メニューで設定したラウンド数（1／3／5／7ラウンド、初期設定3）を行い、<strong>全ラウンドの合計点が高い方の勝利</strong>です。同点の場合は引き分けです。オンライン対戦ではホストの設定が使われます。対戦中は画面上部の帯に「全○ラウンド制・残り○・どちらが何点リードか」と、終わったラウンドのスコアが常に表示されます。最終結果の画面ではラウンド別のスコアも確認できます。</p>",
 "<h2>BOTについて</h2>",
-"<p>BOTは、出せるカードの中で最も得点が高いものを選び、役が付くカードを優先します。ラッテルやシュラッテルだけでなく、トゥロンタラ（属性バラバラの数字3連続）やバブル（同属性・同数字のペア）で倍率が付くカードも、得点計算に入れて狙います。特殊ルーンは温存気味に使い、通常カードで出せる間はめったに切りません。</p>",
+"<p>BOTは、出せるカードの中で最も得点が高いものを選び、役が付くカードを優先します。ラッテルやシュラッテルだけでなく、トゥロンタラ、バブル、トゥルリネット、レイヴ、デルテス、デルタイグマ、イグマス、シュロッテルズ、バブルレイヴズなど全ての役で倍率が付くカードを、得点計算に入れて狙います。特殊ルーンは温存気味に使い、通常カードで出せる間はめったに切りません。</p>",
 "<h2>オンライン対戦について</h2>",
 "<ul>",
 "<li>ホストが「部屋を作る」と4文字の部屋コードが表示されます。ゲストはそのコードを入力して接続します。</li>",
@@ -1400,9 +1562,26 @@ function init(){
 
   $("btn-bot").addEventListener("click", function(){
     mySeat = 0;
-    startMatch("bot", (Math.random() * 1e9) >>> 0);
+    startMatch("bot", (Math.random() * 1e9) >>> 0, settings.rounds);
   });
-  $("btn-online").addEventListener("click", function(){ showScreen("scr-online"); });
+  $("btn-online").addEventListener("click", function(){
+    $("rounds-note").textContent = "現在の設定：全" + settings.rounds + "ラウンド制（ホストが「対戦開始」を押すと、この設定で始まります）。";
+    showScreen("scr-online");
+  });
+  // ラウンド数セレクタ
+  var rp = $("rounds-picker");
+  function refreshRoundsPicker(){
+    Array.prototype.forEach.call(rp.children, function(b){
+      b.classList.toggle("picked", Number(b.dataset.rounds) === settings.rounds);
+    });
+  }
+  Array.prototype.forEach.call(rp.children, function(b){
+    b.addEventListener("click", function(){
+      settings.rounds = Number(b.dataset.rounds);
+      refreshRoundsPicker();
+    });
+  });
+  refreshRoundsPicker();
   $("btn-online-back").addEventListener("click", function(){ netReset(); showScreen("scr-menu"); });
   $("btn-rules").addEventListener("click", function(){ showScreen("scr-rules"); });
   $("btn-rules-back").addEventListener("click", function(){ showScreen("scr-menu"); });
@@ -1413,9 +1592,9 @@ function init(){
     if (!net.conn || !net.conn.open) return;
     var seed = (Math.random() * 1e9) >>> 0;
     mySeat = 0;
-    netSend({ t:"start", seed: seed });
+    netSend({ t:"start", seed: seed, rounds: settings.rounds });
     net.started = true;
-    startMatch("online", seed);
+    startMatch("online", seed, settings.rounds);
   });
   $("btn-resend1").addEventListener("click", resendUnacked);
   $("btn-resend2").addEventListener("click", function(){
